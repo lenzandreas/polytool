@@ -9,6 +9,7 @@ const PATHS = {
   image: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15 9h.01',
   toImages: 'M7 3h13v13H7zM7 13l4-4 4 4 2-2 3 3M4 8v13h13',
   numbers: 'M5 3h14v18H5zM10 17l2-1v4M9 7h6M9 11h6',
+  ocr: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9h8M12 9v7',
   info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v5M12 8h.01',
   toPdf: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h4',
   edit: 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',

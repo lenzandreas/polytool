@@ -35,6 +35,7 @@ own address, e.g. `#redact` or `#convert`, that can be bookmarked.
 | Split PDF | Every page, every *n* pages, custom parts, or selected pages. |
 | Organize PDF pages | Reorder, rotate, duplicate and delete, also across files. |
 | Images to PDF, PDF to images | Including HEIC and TIFF; PNG, JPG or WebP output. |
+| Recognise text (OCR) | Make scans and photos searchable, or save their text. German and English, also for pages scanned sideways or upside down. |
 | Add page numbers, PDF metadata | |
 
 | Convert | From | To |
@@ -55,7 +56,9 @@ own address, e.g. `#redact` or `#convert`, that can be bookmarked.
 Good to know: DOCX conversion keeps the structure (headings, lists, tables,
 images, links), not the exact layout. Image tools use the first frame of
 animated files. The audio/video engine (about 31 MB) loads on first use, and
-large videos take a while.
+large videos take a while. Text recognition loads about 8 MB on first use and
+takes roughly one to three seconds per page on a computer; it reads print, not
+handwriting, and important names and numbers should be checked.
 
 ## Privacy
 
@@ -98,6 +101,7 @@ src/shell/           start page, "All tools", tool page, shared files, saving, o
 src/tools/           the interface of each tool (tools/pdf/*, tools/convert.ts)
 src/editor/          image, audio and video editors
 src/engines/         the actual work, independent of the interface
+scripts/             copies fonts, decoders and language data into the build, collects licences
 src/i18n/            English and German texts
 tests/               unit tests, browser tests and the leak scanner
 ```

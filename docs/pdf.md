@@ -52,3 +52,22 @@ any change to a signed PDF.
 **Merge PDFs**, **Organize PDF pages** and **Images to PDF** have the same option as a
 **Compress images** checkbox under *More options* (Light, Medium or
 Strong). Phone photos in *Images to PDF* in particular often shrink a lot.
+
+## How text recognition works
+
+**Recognise text (OCR)** runs [Tesseract](https://github.com/tesseract-ocr/tesseract)
+in the browser. Every page without text is drawn at 300 dpi and read; if that
+fails, the page is also tried sideways and upside down. The words are then
+written over the page as invisible text, so the PDF looks exactly as before but
+can be searched and copied from. Pages that already contain text are left alone,
+and so is everything else in the file.
+
+Each line of the invisible text is level even if the scan is slightly tilted,
+because PDF readers mix up the letters of tilted lines. Marked text can therefore
+sit a little above or below the picture at the ends of a line.
+
+Pages that look like noise or a picture are reported as having no text. Password
+protected PDFs can be saved as text, but not as a searchable PDF.
+
+Another language needs its data in `scripts/copy-assets.mjs` and an entry in
+`src/tools/pdf/ocr.ts`.

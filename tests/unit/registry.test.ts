@@ -9,11 +9,12 @@ const more = (...formats: string[]) => suggest(formats).more.map((s) => s.tool.i
 
 test('suggestions fit the files', () => {
   assert.deepEqual(top('pdf'), ['compress', 'redact', 'split', 'organize', 'convert']);
-  assert.deepEqual(more('pdf').sort(), ['export', 'metadata', 'numbers']);
+  assert.deepEqual(more('pdf').sort(), ['export', 'metadata', 'numbers', 'ocr']);
   assert.equal(top('pdf', 'pdf')[0], 'merge');
   assert.equal(top('pdf', 'jpg')[0], 'merge');
   assert.equal(top('jpg')[0], 'edit-image');
   assert.ok(top('jpg', 'heic').includes('images'));
+  assert.ok(top('jpg').includes('ocr'));
   assert.equal(top('docx')[0], 'to-pdf');
   assert.equal(top('csv')[0], 'to-excel');
   assert.equal(top('xlsx')[0], 'to-csv');
@@ -41,6 +42,7 @@ test('presets only accept files they can turn into their target', () => {
 test('search finds tools in both languages', () => {
   assert.ok(searchTools('schwärzen').some((x) => x.id === 'redact'));
   assert.ok(searchTools('kleiner pdf').some((x) => x.id === 'compress'));
+  assert.ok(searchTools('durchsuchbar').some((x) => x.id === 'ocr'));
   assert.ok(searchTools('mp3').some((x) => x.id === 'to-mp3'));
   assert.deepEqual(searchTools('qqqq'), []);
 });

@@ -7,6 +7,7 @@ import { PDFDocument } from 'pdf-lib';
 import { unzipSync } from 'fflate';
 import type { Page } from 'playwright';
 import { SECRETS, makeSample } from '../fixtures/make.ts';
+import { photoOfText } from '../fixtures/photo.ts';
 import { makeWav } from '../fixtures/wav.ts';
 import { containsSecret } from '../leak-scan.ts';
 import { base, closeServer, download, open, pdfText, runAndSave, upload } from './harness.ts';
@@ -213,5 +214,11 @@ test('once downloaded, everything works offline', async () => {
   await page.locator('.actions .primary').click();
   const out = await download(page, () => page.locator('.file[data-status=done] .action button').click());
   assert.match(pdfText(out.data, 1), /Offline/);
+
+  const photo = await photoOfText(page, ['Reading without a connection']);
+  await page.goto(`${base}#ocr`);
+  await page.reload();
+  await upload(page, [{ name: 'p.jpg', data: photo, mime: 'image/jpeg' }]);
+  assert.match(pdfText(await runAndSave(page, 'Recognise text'), 1), /Reading without a connection/);
   await page.close();
 });

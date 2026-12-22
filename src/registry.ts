@@ -113,6 +113,12 @@ export const TOOLS: ToolDef[] = [
     load: async () => (await import('./tools/pdf/export.ts')).mountExport,
   },
   {
+    id: 'ocr', group: 'pdf', icon: 'ocr', title: () => pt('ocrTitle'), desc: () => pt('ocrDesc'),
+    words: 'ocr text recognition scan searchable read photo texterkennung durchsuchbar einscannen lesen foto abtippen',
+    accepts: (id) => isPdf(id) || isImage(id), score: (s) => (only(s.pdf, s) ? 55 : only(s.image, s) ? 60 : 0),
+    load: async () => (await import('./tools/pdf/ocr.ts')).mountOcr,
+  },
+  {
     id: 'numbers', group: 'pdf', icon: 'numbers', title: () => pt('numbersTitle'), desc: () => pt('numbersDesc'),
     words: 'page numbers numbering pagination seitenzahlen nummerieren',
     accepts: isPdf, score: forPdfs(40),
