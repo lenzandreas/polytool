@@ -17,6 +17,13 @@ and build scripts: https://github.com/ffmpegwasm/ffmpeg.wasm
 HEIC photos are read by libheif and libde265 (heic-to), licensed under
 LGPL-3.0. Their source code: https://github.com/hoppergee/heic-to
 
+PDF passwords are handled by qpdf (@neslinesli93/qpdf-wasm), Copyright (c)
+2005-2021 Jay Berkenbilt, 2022-2025 Jay Berkenbilt and Manfred Holger, licensed
+under the Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0). It
+includes zlib and libjpeg-turbo; this software is based in part on the work of
+the Independent JPEG Group. Source code: https://github.com/qpdf/qpdf, build
+scripts: https://github.com/neslinesli93/qpdf-wasm
+
 The website contains the following packages.`,
 ];
 for (const [path, info] of Object.entries(lock.packages)) {

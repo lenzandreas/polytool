@@ -37,6 +37,7 @@ own address, e.g. `#redact` or `#convert`, that can be bookmarked.
 | Organize PDF pages | Reorder, rotate, duplicate and delete, also across files. |
 | Images to PDF, PDF to images | Including HEIC and TIFF; PNG, JPG or WebP output. |
 | Recognise text (OCR) | Make scans and photos searchable, or save their text. German and English, also for pages scanned sideways or upside down. |
+| PDF password | Encrypt with AES-256, change or remove the password, lift printing and copying restrictions. |
 | Add page numbers, PDF metadata | |
 
 | Convert | From | To |

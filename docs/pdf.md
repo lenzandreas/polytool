@@ -67,7 +67,8 @@ because PDF readers mix up the letters of tilted lines. Marked text can therefor
 sit a little above or below the picture at the ends of a line.
 
 Pages that look like noise or a picture are reported as having no text. Password
-protected PDFs can be saved as text, but not as a searchable PDF.
+protected PDFs can be saved as text, but not as a searchable PDF before the
+password is removed.
 
 Another language needs its data in `scripts/copy-assets.mjs` and an entry in
 `src/tools/pdf/ocr.ts`.
@@ -86,5 +87,20 @@ and never stored. Someone who receives the PDF could copy the picture, as with a
 scanned signature.
 
 Changing a PDF that already carries a digital signature makes that signature
-invalid; the tool says so when such a file is opened. Password protected PDFs
-cannot be filled in.
+invalid; the tool says so when such a file is opened. Remove the password of a
+protected PDF first, see below.
+
+## Passwords
+
+**PDF password** encrypts a PDF with AES-256, the strongest method PDFs offer, or
+removes the password. The work is done by [qpdf](https://github.com/qpdf/qpdf),
+in the browser like everything else. Before a result is offered, it is opened
+again: a protected file must refuse to open without the password, an unlocked one
+must open without it.
+
+- The password is not stored anywhere and cannot be recovered. The protection is
+  only as good as the password.
+- To remove a password you have to know it. Files that open without one and only
+  restrict printing, copying or changing can be freed from that directly.
+- Such restrictions are only requests to the PDF program. Many ignore them.
+- PDF programs from before about 2010 cannot open files with this encryption.

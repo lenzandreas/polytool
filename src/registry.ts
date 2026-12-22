@@ -125,6 +125,12 @@ export const TOOLS: ToolDef[] = [
     load: async () => (await import('./tools/pdf/ocr.ts')).mountOcr,
   },
   {
+    id: 'password', group: 'pdf', icon: 'lock', title: () => pt('pwTitle'), desc: () => pt('pwDesc'),
+    words: 'password protect encrypt lock unlock decrypt remove restrictions secure passwort schützen verschlüsseln sperren entsperren entfernen passwortschutz sicher',
+    accepts: isPdf, score: forPdfs(52),
+    load: async () => (await import('./tools/pdf/password.ts')).mountPassword,
+  },
+  {
     id: 'numbers', group: 'pdf', icon: 'numbers', title: () => pt('numbersTitle'), desc: () => pt('numbersDesc'),
     words: 'page numbers numbering pagination seitenzahlen nummerieren',
     accepts: isPdf, score: forPdfs(40),
