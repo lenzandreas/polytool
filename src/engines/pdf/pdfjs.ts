@@ -92,9 +92,10 @@ export async function pagesToImages(
  * Renders a page into a new canvas. `scale` is pixels per PDF point
  * (1 = 72 dpi). Page rotation is applied, so the canvas shows the page the
  * way a viewer shows it. Annotations with an appearance (including filled
- * form fields) are painted into the canvas too.
+ * form fields) are painted into the canvas too; `withoutFields` leaves out
+ * the fields that can be filled in.
  */
-export async function renderPage(page: PDFPageProxy, scale: number): Promise<HTMLCanvasElement> {
+export async function renderPage(page: PDFPageProxy, scale: number, opts: { withoutFields?: boolean } = {}): Promise<HTMLCanvasElement> {
   const viewport = page.getViewport({ scale });
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(viewport.width));
@@ -107,7 +108,7 @@ export async function renderPage(page: PDFPageProxy, scale: number): Promise<HTM
     canvas,
     canvasContext: ctx,
     viewport,
-    annotationMode: pdfjsLib.AnnotationMode.ENABLE,
+    annotationMode: opts.withoutFields ? pdfjsLib.AnnotationMode.ENABLE_FORMS : pdfjsLib.AnnotationMode.ENABLE,
   }).promise;
   return canvas;
 }

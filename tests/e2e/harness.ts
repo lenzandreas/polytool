@@ -91,13 +91,15 @@ export function pdfText(bytes: Uint8Array, pageNo: number): string {
   return execFileSync('pdftotext', ['-f', String(pageNo), '-l', String(pageNo), file, '-'], { encoding: 'utf8' });
 }
 
-/** Grey value (0-255) of a page pixel, position given as fractions of the page. */
-export function grayAt(bytes: Uint8Array, pageNo: number, fx: number, fy: number): number {
+/** Draws a page and returns the grey value (0-255) at positions given as fractions of the page. */
+export function grayPage(bytes: Uint8Array, pageNo: number): (fx: number, fy: number) => number {
   const file = tmp('pdf');
   writeFileSync(file, bytes);
   const pgm = execFileSync('pdftoppm', ['-r', '50', '-gray', '-f', String(pageNo), '-l', String(pageNo), file]);
   // Binary PGM: "P5\n<w> <h>\n255\n" followed by one byte per pixel.
   const header = /^P5\s+(\d+)\s+(\d+)\s+255\s/.exec(pgm.subarray(0, 50).toString('latin1'))!;
   const [w, h] = [Number(header[1]), Number(header[2])];
-  return pgm[header[0].length + Math.floor(fy * h) * w + Math.floor(fx * w)];
+  return (fx, fy) => pgm[header[0].length + Math.floor(fy * h) * w + Math.floor(fx * w)];
 }
+
+export const grayAt = (bytes: Uint8Array, pageNo: number, fx: number, fy: number): number => grayPage(bytes, pageNo)(fx, fy);

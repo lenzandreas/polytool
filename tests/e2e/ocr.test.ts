@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PDFDocument, StandardFonts, degrees } from 'pdf-lib';
 import type { Page } from 'playwright';
-import { download, grayAt, open, pdfText, runAndSave, upload } from './harness.ts';
+import { download, grayPage, open, pdfText, runAndSave, upload } from './harness.ts';
 import { photoOfText } from '../fixtures/photo.ts';
 
 const GERMAN = ['Sehr geehrte Frau Müller,', 'die Prüfung der Übernahme größerer', 'Beträge dauert höchstens 14 Tage.', 'Mit freundlichen Grüßen'];
@@ -41,7 +41,10 @@ test('a scan becomes searchable and keeps looking the same', async () => {
   assert.equal(doc.getTitle(), 'Mein Scan');
   assert.equal(doc.getPage(1).getRotation().angle, 90);
   // The layer is invisible: the pages look exactly as before.
-  for (const n of [1, 2]) for (let x = 0.05; x < 1; x += 0.03) for (const y of [0.15, 0.3, 0.5]) assert.equal(grayAt(data, n, x, y), grayAt(before, n, x, y));
+  for (const n of [1, 2]) {
+    const [now, then] = [grayPage(data, n), grayPage(before, n)];
+    for (let x = 0.02; x < 1; x += 0.01) for (let y = 0.02; y < 1; y += 0.02) assert.equal(now(x, y), then(x, y));
+  }
 
   // Doing it again changes nothing, because there is text now.
   await page.getByRole('button', { name: 'Continue with this result' }).click();

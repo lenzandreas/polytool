@@ -95,6 +95,12 @@ export const TOOLS: ToolDef[] = [
     load: async () => (await import('./tools/pdf/split.ts')).mountSplit,
   },
   {
+    id: 'fill', group: 'pdf', icon: 'sign', title: () => pt('fillTitle'), desc: () => pt('fillDesc'),
+    words: 'fill form sign signature write type text tick checkbox date annotate ausfüllen formular unterschreiben unterschrift signieren schreiben ankreuzen haken datum',
+    accepts: isPdf, score: (s) => (only(s.pdf, s) ? (s.total === 1 ? 85 : 45) : 0),
+    load: async () => (await import('./tools/pdf/fill.ts')).mountFill,
+  },
+  {
     id: 'organize', group: 'pdf', icon: 'pages', title: () => pt('organizeTitle'), desc: () => pt('organizeDesc'),
     words: 'organize reorder sort rotate delete duplicate pages ordnen sortieren drehen löschen seiten',
     accepts: isPdf, score: forPdfs(70),

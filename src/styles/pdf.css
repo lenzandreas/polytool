@@ -127,4 +127,57 @@
   .thumb-format { font-weight: 800; color: var(--c-image); }
   .file-chip select { flex: 1 1 200px; max-width: 420px; font-weight: 600; }
   .form-grid { margin-top: 1rem; }
+
+  /* fill in and sign */
+  .fill-tools { position: sticky; top: 60px; z-index: 6; margin: 1rem 0; padding: 0.6rem 0.75rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .fill-buttons { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+  .fill-buttons .btn[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .fill-buttons .seg { margin-left: auto; }
+  .fill-tools .hint { margin: 0.4rem 0 0; }
+  @media (max-width: 640px) {
+    .fill-tools { padding: 0.45rem 0.5rem; margin-inline: -6px; }
+    .fill-buttons { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .fill-buttons > * { flex: none; }
+    .fill-buttons .btn { min-width: 40px; min-height: 40px; padding-inline: 10px; }
+  }
+  .fill-pages .page-stage { overflow: clip; overflow-clip-margin: 44px; }
+  .fill-layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; color-scheme: light; }
+  .placing .fill-layer { cursor: crosshair; }
+  .pdf-field {
+    position: absolute; margin: 0; min-height: 0; border: 0; border-radius: 1px; padding: 0 2px; line-height: 1.15; resize: none;
+    background: rgb(70 110 255 / 14%); color: #111; font-family: Helvetica, Arial, "Liberation Sans", sans-serif; font-weight: 400; box-shadow: none;
+  }
+  .pdf-field:hover { background: rgb(70 110 255 / 22%); }
+  .pdf-field:focus { background: rgb(255 255 255 / 85%); outline: 1.5px solid #465eff; box-shadow: none; }
+  select.pdf-field { padding-right: 10px; background-size: 8px; background-position: right 1px center; background-repeat: no-repeat; }
+  input[type='checkbox'].pdf-field, input[type='radio'].pdf-field { accent-color: #1d2f8f; cursor: pointer; box-shadow: 0 0 0 1.5px rgb(70 110 255 / 45%); }
+  input[type='radio'].pdf-field { border-radius: 50%; }
+  input.pdf-field:focus-visible { outline: 2px solid #465eff; }
+  .sign-here { cursor: pointer; border: 1px dashed #465eff; color: #2438b0; font-weight: 600; padding: 0; overflow: hidden; }
+  .sign-here.signed { color: transparent; border-color: transparent; background: none; }
+  .placed { position: absolute; outline: none; line-height: 1.2; }
+  .placed:hover, .placed.selected { box-shadow: 0 0 0 calc(1.5px * var(--inverse)) #465eff; }
+  .placed-mark, .placed-image { cursor: move; touch-action: none; user-select: none; }
+  .placed img, .placed svg { display: block; width: 100%; height: 100%; pointer-events: none; }
+  .placed textarea {
+    display: block; width: 100%; height: 100%; padding: 0; margin: 0; border: 0; outline: none; resize: none; overflow: hidden; background: none;
+    font: inherit; font-family: Helvetica, Arial, "Liberation Sans", sans-serif; line-height: 1.2; color: inherit; white-space: pre;
+  }
+  .placed .corner { display: none; position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; transform: translate(50%, 50%) scale(var(--inverse)); background: #465eff; border: 2px solid #fff; border-radius: 50%; cursor: nwse-resize; touch-action: none; }
+  .placed-bar { display: none; position: absolute; left: 0; top: 0; transform-origin: 0 0; transform: scale(var(--inverse)) translateY(calc(-100% - 6px)); background: #1c2030; border-radius: 8px; overflow: hidden; z-index: 3; }
+  .placed-bar button { width: 34px; height: 32px; border: 0; background: none; color: #fff; font: 600 15px/1 system-ui, sans-serif; cursor: pointer; }
+  .placed-bar button:hover { background: rgb(255 255 255 / 18%); }
+  .placed-bar .grip { cursor: move; touch-action: none; }
+  .placed.selected { z-index: 2; }
+  .placed.selected .placed-bar { display: flex; }
+  .placed.selected .corner { display: block; }
 }
+
+.sign-dialog { width: min(700px, calc(100vw - 24px)); }
+.sign-dialog .hint { margin-top: 12px; }
+.sign-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin: 12px 0; }
+.sign-pad { display: block; width: 100%; aspect-ratio: 8 / 3; background: linear-gradient(#c9cede, #c9cede) 50% 78% / 86% 1px no-repeat #fff; border: 1px solid var(--border); border-radius: 10px; touch-action: none; cursor: crosshair; }
+.sign-preview { margin: 12px 0; }
+.sign-preview canvas { display: block; max-width: 100%; max-height: 190px; margin: 0 auto; padding: 12px; background: #fff; border-radius: 10px; }
+.sign-strength { display: flex; align-items: center; gap: 12px; }
+.sign-strength input { flex: 1; }

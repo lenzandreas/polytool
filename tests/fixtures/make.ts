@@ -116,6 +116,47 @@ export async function makeScan(jpeg?: Uint8Array): Promise<Uint8Array> {
   return doc.save();
 }
 
+/** A form with every kind of field, a second page that is turned, and an empty signature field. */
+export async function makeForm(): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const page = doc.addPage([595, 842]);
+  const second = doc.addPage([595, 842]);
+  second.setRotation(degrees(90));
+  const form = doc.getForm();
+  const label = (text: string, y: number) => page.drawText(text, { x: 50, y, size: 10, font });
+  const textField = (name: string, y: number, height = 20) => {
+    label(name, y + 5);
+    const field = form.createTextField(name);
+    field.addToPage(page, { x: 150, y, width: 300, height, borderWidth: 0.5 });
+    field.setFontSize(11);
+    return field;
+  };
+  textField('Name', 760);
+  textField('Ort', 730);
+  textField('Bemerkung', 650, 60).enableMultiline();
+  textField('Kundennummer', 620).setText('4711');
+  form.getTextField('Kundennummer').enableReadOnly();
+  label('AGB', 595);
+  form.createCheckBox('AGB').addToPage(page, { x: 150, y: 590, width: 14, height: 14 });
+  label('Zahlung', 565);
+  const pay = form.createRadioGroup('Zahlung');
+  pay.addOptionToPage('Rechnung', page, { x: 150, y: 560, width: 14, height: 14 });
+  pay.addOptionToPage('Lastschrift', page, { x: 200, y: 560, width: 14, height: 14 });
+  label('Land', 535);
+  const land = form.createDropdown('Land');
+  land.setOptions(['Deutschland', 'Österreich', 'Schweiz']);
+  land.addToPage(page, { x: 150, y: 530, width: 150, height: 20, borderWidth: 0.5 });
+  land.setFontSize(11);
+  label('Unterschrift', 460);
+  const widget = doc.context.register(
+    doc.context.obj({ Type: 'Annot', Subtype: 'Widget', FT: 'Sig', T: PDFString.of('Unterschrift'), Rect: [150, 440, 350, 490], F: 4, P: page.ref }),
+  );
+  page.node.addAnnot(widget);
+  form.acroForm.addField(widget);
+  return doc.save();
+}
+
 /** pdf-lib has no API for raw content; an operator named after the whole snippet writes it verbatim. */
 function ops(code: string): PDFOperator[] {
   return [PDFOperator.of(code as PDFOperatorNames)];

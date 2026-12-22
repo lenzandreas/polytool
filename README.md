@@ -32,6 +32,7 @@ own address, e.g. `#redact` or `#convert`, that can be bookmarked.
 | Merge PDFs | Combine PDFs and images, optionally only some pages of each. |
 | Make PDF smaller | Scale down and re-encode images. Text and OCR layers are kept. |
 | Blacken PDF | Draw boxes, or find text, e-mail addresses, IBANs and phone numbers. The covered content is removed for good, see [docs/pdf.md](docs/pdf.md). |
+| Fill in & sign PDF | Type into form fields, place text, ticks and dates anywhere, and add a drawn or photographed signature. |
 | Split PDF | Every page, every *n* pages, custom parts, or selected pages. |
 | Organize PDF pages | Reorder, rotate, duplicate and delete, also across files. |
 | Images to PDF, PDF to images | Including HEIC and TIFF; PNG, JPG or WebP output. |

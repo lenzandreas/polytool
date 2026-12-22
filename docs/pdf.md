@@ -71,3 +71,20 @@ protected PDFs can be saved as text, but not as a searchable PDF.
 
 Another language needs its data in `scripts/copy-assets.mjs` and an entry in
 `src/tools/pdf/ocr.ts`.
+
+## Filling in and signing
+
+**Fill in & sign PDF** writes into the real form fields of a PDF (text, ticks,
+choices, lists), so they can still be changed later. On PDFs without fields, text,
+ticks, crosses and dates can be placed anywhere. Calculations and checks that a
+form does with JavaScript are not carried out.
+
+The signature is a **picture** of a signature, drawn or cut out of a photo. That is
+enough for many everyday documents, but it is not a qualified electronic signature
+(QES), which some contracts require by law. It is kept only while the file is open
+and never stored. Someone who receives the PDF could copy the picture, as with any
+scanned signature.
+
+Changing a PDF that already carries a digital signature makes that signature
+invalid; the tool says so when such a file is opened. Password protected PDFs
+cannot be filled in.
