@@ -267,6 +267,26 @@ function flatten(c: HTMLCanvasElement): HTMLCanvasElement {
   return toCanvas(c, c.width, c.height, '#ffffff');
 }
 
+/**
+ * Takes date, location, camera and so on over, which drawing the picture loses.
+ * Undefined if there is nothing to take over, null if it is not possible.
+ */
+async function keepHidden(file: File, from: string, to: string, blob: Blob, w: number, h: number): Promise<Blob | undefined | null> {
+  const { canKeep, putParts, takeParts, tiffHasPhotoData } = await import('../photo-keep.ts');
+  const source = new Uint8Array(await file.arrayBuffer());
+  try {
+    if (from === 'tiff') return tiffHasPhotoData(source) ? null : undefined;
+    const parts = takeParts(source, from);
+    if (!parts) return undefined;
+    if (!canKeep(to)) return null;
+    const { bytes, complete } = putParts(new Uint8Array(await blob.arrayBuffer()), to, parts, w, h);
+    return complete ? new Blob([bytes as Uint8Array<ArrayBuffer>], { type: blob.type }) : null;
+  } catch (e) {
+    console.warn(e);
+    return null;
+  }
+}
+
 export const imageConverter: Converter = {
   targets: imageTargets,
   async convert(file, from, to, o, progress, edit) {
@@ -283,9 +303,15 @@ export const imageConverter: Converter = {
     const [w, h] = targetSize(src.width, src.height, o);
     const c = toCanvas(src, w, h);
     progress(0.6);
-    const blob = await encodeCanvas(c, to, o, w === src.width && h === src.height ? src : c);
+    let blob = await encodeCanvas(c, to, o, w === src.width && h === src.height ? src : c);
     if ('close' in src && typeof src.close === 'function') src.close();
-    const out: OutFile = { name: `${baseName(file.name)}.${to}`, blob };
+    let dataLost = false;
+    if (!o.removeHidden && to !== 'pdf') {
+      const kept = await keepHidden(file, from, to, blob, w, h);
+      if (kept) blob = kept;
+      else dataLost = kept === null;
+    }
+    const out: OutFile = { name: `${baseName(file.name)}.${to}`, blob, ...(dataLost ? { dataLost } : {}) };
     return [out];
   },
 };

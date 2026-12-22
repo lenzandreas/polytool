@@ -51,6 +51,7 @@ own address, e.g. `#redact` or `#convert`, that can be bookmarked.
 | Edit | |
 | --- | --- |
 | Images | Crop, rotate, straighten, colours, looks, draw, text, pixelate and blur. |
+| Hidden photo data | See and remove location, date, camera and more in JPG, PNG, WebP, HEIC and AVIF, see [docs/photos.md](docs/photos.md). |
 | Audio | Trim, cut, split into parts (also at silences), fade, loudness, speed. |
 | Video | Trim, crop, rotate, colours, speed, fade, volume, save a frame. |
 

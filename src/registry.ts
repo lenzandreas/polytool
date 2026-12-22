@@ -193,6 +193,14 @@ export const TOOLS: ToolDef[] = [
     load: converter({ to: (from) => from, edit: true }),
   },
   {
+    id: 'photo-data', group: 'edit', icon: 'shield', title: () => st('photoDataTitle'), desc: () => st('photoDataDesc'),
+    words: 'photo location gps exif metadata remove hidden privacy date camera foto aufnahmeort standort metadaten entfernen versteckt datenschutz',
+    accepts: is('jpg', 'png', 'webp', 'heic', 'avif'),
+    // Photos from cameras and phones are the ones that carry a location.
+    score: (s) => (only(s.image, s) ? (s.formats.every(is('jpg', 'heic')) ? 65 : 50) : 0),
+    load: async () => (await import('./tools/photo-data.ts')).mountPhotoData,
+  },
+  {
     id: 'edit-audio', group: 'edit', icon: 'audio', title: () => st('editAudioTitle'), desc: () => st('editAudioDesc'),
     words: 'trim cut split fade volume speed silence schneiden kürzen lautstärke tempo stille',
     accepts: convertible, starts: cat('audio'), score: (s) => (only(s.audio, s) ? 95 : 0),

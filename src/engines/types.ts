@@ -21,6 +21,8 @@ export interface Options {
   trimStart: string; // "" or seconds / hh:mm:ss
   trimEnd: string;
   pdfDpi: number;
+  /** Leave out location, date, camera and so on when saving photos. */
+  removeHidden: boolean;
 }
 
 export const defaultOptions: Options = {
@@ -34,11 +36,14 @@ export const defaultOptions: Options = {
   trimStart: '',
   trimEnd: '',
   pdfDpi: 150,
+  removeHidden: false,
 };
 
 export interface OutFile {
   name: string;
   blob: Blob;
+  /** Hidden data of the photo (date, location…) could not be taken over. */
+  dataLost?: boolean;
 }
 
 export type Progress = (fraction: number, message?: string) => void;

@@ -254,6 +254,7 @@ function updateRow(item: Item): void {
   }
   const meta = find('.meta');
   meta.replaceChildren(info);
+  if (item.outputs.some((o) => o.dataLost)) meta.append(h('span', { class: 'data-lost', title: t('hiddenLostHint') }, t('hiddenLost')));
   if (item.edit) {
     const parts = item.edit.kind === 'audio' ? audioParts(item.edit).filter((p) => !p.skip).length : 1;
     meta.prepend(h('span', { class: 'edited-badge' }, parts > 1 ? `${et('edited')} · ${t('outputs', { n: parts })}` : et('edited')), ' ');
@@ -519,6 +520,16 @@ function buildSettings(temporary: boolean, onChange: () => void): { el: HTMLElem
     null,
     select('opt-dpi', [72, 96, 150, 200, 300].map((n) => [String(n), `${n} dpi`]), String(options.pdfDpi), (v) => (options.pdfDpi = Number(v))),
   );
+
+  const strip = h('input', { type: 'checkbox', id: 'opt-hidden', checked: options.removeHidden });
+  strip.addEventListener('change', () => {
+    options.removeHidden = strip.checked;
+    changed();
+  });
+  settings.push({
+    need: (from, to) => ['jpg', 'png', 'webp', 'heic', 'avif'].includes(from.id) && ['jpg', 'png', 'webp'].includes(to.id),
+    el: h('div', { class: 'setting' }, h('span', { class: 'setting-title' }, t('hidden')), h('label', { class: 'tick', for: 'opt-hidden' }, strip, h('span', {}, t('hiddenRemove'))), hint('hiddenHint')),
+  });
 
   const none = h('p', { class: 'muted small' }, t('noSettings'));
   const engine = h('p', { class: 'hint engine-note' }, t('engineNote'));

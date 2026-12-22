@@ -71,4 +71,30 @@
     .action .btn { flex: 1; }
     .file-list.single .file[data-status='idle'] .action { display: none; }
   }
+
+  .setting-title { display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 8px; }
+  .setting > label.tick { justify-content: flex-start; align-items: center; gap: 8px; font-weight: 400; margin-bottom: 0; cursor: pointer; }
+  .data-lost { display: block; width: fit-content; text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
+
+  /* ------------------------------------------------------------ hidden photo data */
+  .photo-list { list-style: none; margin: 0; padding: 0; }
+  .photo { display: grid; grid-template-columns: 72px minmax(0, 1fr) 30px; gap: 14px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .photo:last-child { border-bottom: 0; }
+  .photo > .thumb, .photo > .info, .photo > .icon-btn { grid-area: auto; }
+  .photo > .thumb { width: 72px; height: 72px; }
+  .photo dl { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 6px 0 0; font-size: 0.86rem; }
+  .photo dl > div { display: flex; gap: 6px; min-width: 0; }
+  .photo dt { color: var(--muted); flex: none; }
+  .photo dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .photo .hot { flex-basis: 100%; }
+  .photo .hot dd { color: var(--danger); font-weight: 600; }
+  .photo .facts p { margin: 6px 0 0; font-size: 0.86rem; }
+  .photo-clean { display: flex; align-items: center; gap: 6px; color: var(--success); }
+  .photo-clean svg { width: 16px; height: 16px; }
+  .photo-error { color: var(--danger); }
+  > .status { white-space: normal; padding: 0; }
+  > .status:not(:empty) { margin-top: 14px; padding: 10px 14px; border-radius: 10px; }
+  > .status-info { background: var(--accent-soft); }
+  > .status-success { background: var(--success-soft); color: var(--success); }
+  > .status-error { background: var(--error-soft); color: var(--danger); }
 }

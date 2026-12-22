@@ -29,7 +29,8 @@ export function jpegOrientation(bytes: Uint8Array): number {
 }
 
 /**
- * Prepares an image file for embedding. JPEG and PNG are used as they are
+ * Prepares an image file for embedding, without location, camera data and so
+ * on. The pictures in JPEG and PNG files are used as they are
  * (no quality loss); other formats, and photos that are only rotated via
  * EXIF, are redrawn by the browser first.
  */
@@ -48,7 +49,15 @@ export async function prepareImage(file: File, format?: string): Promise<ImageIn
   const bytes = new Uint8Array(await file.arrayBuffer());
   const isJpeg = bytes[0] === 0xff && bytes[1] === 0xd8;
   const isPng = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
-  if (isJpeg && jpegOrientation(bytes) === 1) return { bytes, kind: 'jpg' };
+  if (isJpeg && jpegOrientation(bytes) === 1) {
+    // Nobody expects a PDF to tell where a photo was taken.
+    const { cleanPhoto } = await import('../photo-meta.ts');
+    try {
+      return { bytes: cleanPhoto(bytes, 'jpg', 'all'), kind: 'jpg' };
+    } catch (err) {
+      console.warn(err); // drawn again below, which loses the hidden data as well
+    }
+  }
   if (isPng) return { bytes, kind: 'png' };
   const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
   const canvas = document.createElement('canvas');
