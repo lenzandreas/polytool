@@ -33,7 +33,18 @@ export function jpegOrientation(bytes: Uint8Array): number {
  * (no quality loss); other formats, and photos that are only rotated via
  * EXIF, are redrawn by the browser first.
  */
-export async function prepareImage(file: File): Promise<ImageInput> {
+export async function prepareImage(file: File, format?: string): Promise<ImageInput> {
+  // HEIC, TIFF and SVG need their own decoders.
+  if (format === 'heic' || format === 'tiff' || format === 'svg') {
+    const { decodeImage } = await import('../convert/image.ts');
+    const src = await decodeImage(file, format);
+    const canvas = document.createElement('canvas');
+    canvas.width = src.width;
+    canvas.height = src.height;
+    canvas.getContext('2d')!.drawImage(src, 0, 0);
+    const kind = format === 'heic' ? 'jpg' : 'png';
+    return { bytes: await canvasBytes(canvas, kind), kind };
+  }
   const bytes = new Uint8Array(await file.arrayBuffer());
   const isJpeg = bytes[0] === 0xff && bytes[1] === 0xd8;
   const isPng = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
@@ -45,9 +56,13 @@ export async function prepareImage(file: File): Promise<ImageInput> {
   canvas.height = bitmap.height;
   canvas.getContext('2d')!.drawImage(bitmap, 0, 0);
   bitmap.close();
-  const type = isJpeg ? 'image/jpeg' : 'image/png';
+  const kind = isJpeg ? 'jpg' : 'png';
+  return { bytes: await canvasBytes(canvas, kind), kind };
+}
+
+async function canvasBytes(canvas: HTMLCanvasElement, kind: 'jpg' | 'png'): Promise<Uint8Array> {
   const blob = await new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('encode'))), type, 0.92),
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('encode'))), kind === 'jpg' ? 'image/jpeg' : 'image/png', 0.92),
   );
-  return { bytes: new Uint8Array(await blob.arrayBuffer()), kind: isJpeg ? 'jpg' : 'png' };
+  return new Uint8Array(await blob.arrayBuffer());
 }

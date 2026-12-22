@@ -2,8 +2,8 @@ import type { EditorHost } from './host';
 import type { AudioEdit, AudioPart, Marker } from './recipe';
 import { audioParts, clone, formatTime, isNoop, keptRanges, newAudioEdit } from './recipe';
 import { et } from './strings';
-import { baseName } from '../formats';
-import { ffmpegTranscode } from '../converters/media';
+import { baseName } from '../engines/formats';
+import { ffmpegTranscode } from '../engines/convert/media';
 import {
   History, MediaGain, checkbox, chips, dbToGain, el, icon, iconButton, loadingView, openShell, section, slider, tabs, textButton,
 } from './ui';

@@ -1,15 +1,12 @@
 import type { FFmpeg } from '@ffmpeg/ffmpeg';
 import type { Converter, Options, Progress, OutFile } from '../types';
-import type { AudioEdit, AudioPart, EditRecipe, Orientation, VideoEdit } from '../editor/recipe';
-import { audioParts } from '../editor/recipe';
-import { colorFilters } from '../editor/color';
+import type { AudioEdit, AudioPart, EditRecipe, Orientation, VideoEdit } from '../../editor/recipe';
+import { audioParts } from '../../editor/recipe';
+import { colorFilters } from '../../editor/color';
 import { ConvertError } from '../types';
 import { baseName, fmt } from '../formats';
+import { AUDIO_OUT, VIDEO_IN, mediaTargets } from './targets.ts';
 
-const VIDEO_IN = ['mp4', 'webm', 'mov', 'mkv', 'avi', 'wmv', 'flv', 'mpeg', '3gp', 'ogv'];
-const AUDIO_IN = ['mp3', 'wav', 'ogg', 'opus', 'flac', 'm4a', 'aac', 'wma', 'aiff', 'amr'];
-const VIDEO_OUT = ['mp4', 'webm', 'mov', 'mkv', 'avi', 'gif'];
-const AUDIO_OUT = ['mp3', 'wav', 'ogg', 'opus', 'flac', 'm4a', 'aac'];
 
 let ffmpegPromise: Promise<FFmpeg> | null = null;
 let logTail: string[] = [];
@@ -54,7 +51,8 @@ export function loadFFmpeg(): Promise<FFmpeg> {
       ff.on('progress', ({ progress }) => {
         if (currentProgress && progress >= 0 && progress <= 1) currentProgress(progress);
       });
-      const coreURL = await fetchToBlobUrl(new URL(coreUrl, location.href).href, 'text/javascript');
+      // Loaded by address, not as a blob: the Content Security Policy only allows scripts from this server.
+      const coreURL = new URL(coreUrl, location.href).href;
       const wasmURL = await fetchToBlobUrl(new URL(wasmUrl, location.href).href, 'application/wasm', (l, t) => onEngineDownload?.(l, t));
       await ff.load({ coreURL, wasmURL });
       return ff;
@@ -95,11 +93,19 @@ const CRF = {
   mpeg4: { high: 3, medium: 6, low: 11 },
 };
 
+function vorbisQuality(kbps: number): number {
+  const nominal = [64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
+  const q = nominal.findIndex((n) => n >= kbps);
+  return q < 0 ? 9 : q;
+}
+
 function audioCodecArgs(to: string, ab: string): string[] {
   switch (to) {
     case 'mp3': return ['-c:a', 'libmp3lame', '-b:a', ab];
     case 'wav': return ['-c:a', 'pcm_s16le'];
-    case 'ogg': return ['-c:a', 'libvorbis', '-b:a', ab];
+    // Vorbis refuses bitrates that are too high for the sample rate (e.g. voice memos at 8 kHz),
+    // so ask for the quality level that has this bitrate for ordinary stereo music.
+    case 'ogg': return ['-c:a', 'libvorbis', '-q:a', String(vorbisQuality(parseInt(ab, 10)))];
     case 'opus': return ['-c:a', 'libopus', '-b:a', ab];
     case 'flac': return ['-c:a', 'flac'];
     case 'm4a': return ['-c:a', 'aac', '-b:a', ab];
@@ -258,12 +264,7 @@ function buildArgs(input: string, output: string, to: string, o: Options, hasVid
 }
 
 export const mediaConverter: Converter = {
-  targets(from) {
-    if (VIDEO_IN.includes(from)) return [...VIDEO_OUT, ...AUDIO_OUT];
-    if (from === 'gif') return ['mp4', 'webm'];
-    if (AUDIO_IN.includes(from)) return AUDIO_OUT;
-    return [];
-  },
+  targets: mediaTargets,
   async convert(file, from, to, o, progress: Progress, edit?: EditRecipe) {
     if (edit?.kind === 'image') throw new ConvertError('Image edits cannot be applied to a video. Convert to an image format, or reset the edits.');
     progress(0, 'engine');

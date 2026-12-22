@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream, PDFRef, decodePDFRawStream } from 'pdf-lib';
-import { compressPdf, scaledSize, toRgba, unpredict, type ImageSource } from '../../src/lib/compress.ts';
-import { findPlacements, multiply, tokenize } from '../../src/lib/placements.ts';
+import { compressPdf, scaledSize, toRgba, unpredict, type ImageSource } from '../../src/engines/pdf/compress.ts';
+import { findPlacements, multiply, tokenize } from '../../src/engines/pdf/placements.ts';
 import { makeScan } from '../fixtures/make.ts';
 
 test('matrices combine in PDF order', () => {

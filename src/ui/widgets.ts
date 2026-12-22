@@ -1,8 +1,14 @@
 import { h } from './dom.ts';
-import { t, type Key } from '../i18n.ts';
-import { EncryptedPdfError, InvalidPdfError } from '../lib/pdfdoc.ts';
+import { readSetting, writeSetting } from '../i18n/index.ts';
+import { t, type Key } from '../i18n/pdf.ts';
+import { st } from '../i18n/shell.ts';
+import { EncryptedPdfError, InvalidPdfError } from '../engines/pdf/errors.ts';
+import { icon } from '../shell/icons.ts';
 
-/** A drop area that also works as a file picker button. */
+/**
+ * A drop area that also works as a file picker button. Files dropped anywhere
+ * on the page are handled in main.ts, so this only deals with picked ones.
+ */
 export function dropzone(opts: {
   label: Key;
   accept: string;
@@ -16,27 +22,16 @@ export function dropzone(opts: {
   });
   const zone = h(
     'label',
-    { class: 'dropzone', tabindex: 0 },
+    { class: 'dropzone', tabindex: 0, role: 'button' },
     input,
-    h('span', { class: 'dropzone-icon', 'aria-hidden': 'true' }, '⬆'),
-    h('span', {}, t(opts.label)),
+    h('span', { class: 'dz-icon' }, icon('upload')),
+    h('span', { class: 'dz-title' }, t(opts.label)),
   );
   zone.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       input.click();
     }
-  });
-  zone.addEventListener('dragover', (e) => {
-    e.preventDefault();
-    zone.classList.add('over');
-  });
-  zone.addEventListener('dragleave', () => zone.classList.remove('over'));
-  zone.addEventListener('drop', (e) => {
-    e.preventDefault();
-    zone.classList.remove('over');
-    const files = [...(e.dataTransfer?.files ?? [])];
-    if (files.length) opts.onFiles(opts.multiple ? files : files.slice(0, 1));
   });
   return zone;
 }
@@ -108,4 +103,15 @@ export function checkbox(label: string, checked = false): { el: HTMLElement; inp
 
 export function iconButton(icon: string, title: string, onclick: (e: Event) => void, cls = ''): HTMLButtonElement {
   return h('button', { type: 'button', class: `icon-btn ${cls}`, title, 'aria-label': title, onclick }, icon);
+}
+
+/**
+ * Folds away settings most people do not need. Whoever opens it once finds it
+ * open from then on.
+ */
+export function moreOptions(id: string, ...children: (Node | null)[]): HTMLDetailsElement {
+  const key = `polytool.more.${id}`;
+  const el = h('details', { class: 'more-options', open: readSetting(key) === '1' }, h('summary', {}, st('moreOptions')), h('div', { class: 'more-body' }, children));
+  el.addEventListener('toggle', () => writeSetting(key, el.open ? '1' : '0'));
+  return el;
 }

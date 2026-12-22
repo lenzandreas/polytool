@@ -1,4 +1,5 @@
 import type { Category, FormatDef } from './types';
+import { decide, readEnds } from './detect.ts';
 
 const f = (id: string, label: string, category: Category, mime: string, ext: string[] = [id]): FormatDef => ({
   id, label, category, mime, ext,
@@ -73,8 +74,16 @@ export function baseName(name: string): string {
   return i > 0 ? name.slice(0, i) : name;
 }
 
-export function detectFormat(file: File): FormatDef | undefined {
-  return byExt.get(extOf(file.name)) ?? byMime.get(file.type);
+/** Format of a file, judged by its content first and its name second. */
+export async function detectFormat(file: File): Promise<FormatDef | undefined> {
+  const hint = byExt.get(extOf(file.name)) ?? byMime.get(file.type);
+  try {
+    const [head, tail] = await readEnds(file);
+    const id = decide(head, tail, hint?.id);
+    return id ? byId.get(id) : undefined;
+  } catch {
+    return hint; // unreadable now; the tool will report the real problem
+  }
 }
 
 export function fmt(id: string): FormatDef {

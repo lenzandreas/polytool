@@ -1,5 +1,6 @@
 import * as pdfjsLib from 'pdfjs-dist';
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
+import { askPassword } from '../ask.ts';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
@@ -31,7 +32,6 @@ export async function openWithPdfJs(bytes: Uint8Array, password?: string): Promi
     cMapPacked: true,
     wasmUrl: assetUrl('pdfjs/wasm/'),
     iccUrl: assetUrl('pdfjs/iccs/'),
-    isEvalSupported: false,
     enableXfa: false,
   });
   try {
@@ -43,6 +43,49 @@ export async function openWithPdfJs(bytes: Uint8Array, password?: string): Promi
     }
     throw err;
   }
+}
+
+/** Opens a PDF and asks for its password if it needs one. */
+export async function openAskingPassword(bytes: Uint8Array, name: string): Promise<PDFDocumentProxy> {
+  let password: string | undefined;
+  for (;;) {
+    try {
+      return await openWithPdfJs(bytes, password);
+    } catch (err) {
+      if (!(err instanceof PasswordRequiredError)) throw err;
+      const answer = await askPassword(name, err.wrongPassword);
+      if (answer === null) throw err;
+      password = answer;
+    }
+  }
+}
+
+/** Renders pages (all by default) to picture files, one per page. */
+export async function pagesToImages(
+  pdf: PDFDocumentProxy,
+  opts: {
+    pages?: number[];
+    dpi: number;
+    stem: string;
+    ext: string;
+    encode: (canvas: HTMLCanvasElement) => Promise<Blob>;
+    onPage?: (done: number, total: number) => void;
+  },
+): Promise<{ name: string; blob: Blob }[]> {
+  const indexes = opts.pages ?? [...Array(pdf.numPages).keys()];
+  const digits = String(pdf.numPages).length;
+  const out: { name: string; blob: Blob }[] = [];
+  for (const [k, i] of indexes.entries()) {
+    opts.onPage?.(k, indexes.length);
+    const page = await pdf.getPage(i + 1);
+    const canvas = await renderPage(page, opts.dpi / 72);
+    page.cleanup();
+    const suffix = pdf.numPages > 1 ? `-${String(i + 1).padStart(digits, '0')}` : '';
+    out.push({ name: `${opts.stem}${suffix}.${opts.ext}`, blob: await opts.encode(canvas) });
+    canvas.width = canvas.height = 0; // free the memory right away
+  }
+  opts.onPage?.(indexes.length, indexes.length);
+  return out;
 }
 
 /**

@@ -1,5 +1,5 @@
 import type { EditorHost } from './host';
-import type { Category } from '../types';
+import type { Category } from '../engines/types';
 
 /** Which editor (if any) can open a file of this category. */
 export function editorKind(category: Category | undefined): 'image' | 'audio' | 'video' | null {

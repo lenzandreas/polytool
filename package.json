@@ -1,26 +1,47 @@
 {
-  "name": "pdf-tool",
+  "name": "polytool",
   "private": true,
   "version": "0.1.0",
-  "description": "Edit PDFs entirely in your browser: merge, split, blacken and more. No uploads.",
+  "description": "Convert, edit and work with PDFs, images, documents, spreadsheets, audio and video entirely in your browser. No uploads.",
+  "license": "GPL-3.0-or-later",
   "type": "module",
   "scripts": {
-    "predev": "node scripts/copy-pdfjs-assets.mjs",
+    "assets": "node scripts/copy-pdfjs-assets.mjs && node scripts/licenses.mjs",
+    "predev": "npm run assets",
     "dev": "vite",
-    "prebuild": "node scripts/copy-pdfjs-assets.mjs",
+    "prebuild": "npm run assets",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "node --test 'tests/unit/*.test.ts'",
-    "test:e2e": "npm run build && node --test --test-concurrency=1 'tests/e2e/*.test.ts'"
+    "test:e2e": "npm run build && node --test --test-concurrency=2 'tests/e2e/*.test.ts'"
   },
   "dependencies": {
-    "fflate": "0.8.3",
+    "@ffmpeg/core": "0.12.10",
+    "@ffmpeg/ffmpeg": "0.12.15",
+    "@jsquash/avif": "2.1.1",
+    "docx": "9.16.2",
+    "fast-xml-parser": "5.12.1",
+    "fflate": "0.8.4",
+    "gifenc": "1.0.3",
+    "heic-to": "1.6.7",
+    "html-to-pdfmake": "3.0.0",
+    "mammoth": "1.13.1",
+    "marked": "18.4.1",
     "pdf-lib": "1.17.1",
-    "pdfjs-dist": "5.4.624"
+    "pdfjs-dist": "6.5.438",
+    "pdfmake": "0.3.16",
+    "smol-toml": "1.9.1",
+    "turndown": "7.2.5",
+    "turndown-plugin-gfm": "1.0.2",
+    "utif": "3.1.0",
+    "xlsx": "npm:@e965/xlsx@0.20.3",
+    "yaml": "2.9.1"
   },
   "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/turndown": "5.0.6",
     "playwright": "1.63.0",
     "typescript": "5.9.3",
-    "vite": "7.3.7"
+    "vite": "8.4.2"
   }
 }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chunkPages, formatPageList, parsePageGroups, parsePageList } from '../../src/lib/ranges.ts';
+import { chunkPages, formatPageList, parsePageGroups, parsePageList } from '../../src/engines/pdf/ranges.ts';
 
 test('parses single pages and ranges', () => {
   assert.deepEqual(parsePageList('1-3, 5', 10), [0, 1, 2, 4]);

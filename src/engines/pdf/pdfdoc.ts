@@ -12,19 +12,9 @@ import {
   type PDFObject,
   type PDFPage,
 } from 'pdf-lib';
+import { EncryptedPdfError, InvalidPdfError } from './errors.ts';
 
-export class EncryptedPdfError extends Error {
-  constructor() {
-    super('encrypted');
-  }
-}
-
-export class InvalidPdfError extends Error {
-  constructor(cause?: unknown) {
-    super('invalid');
-    this.cause = cause;
-  }
-}
+export { EncryptedPdfError, InvalidPdfError };
 
 /**
  * Opens a PDF with pdf-lib as it is, for changing it in place, and turns
@@ -49,8 +39,8 @@ export async function loadPdf(bytes: Uint8Array): Promise<PDFDocument> {
 /** Creates the empty output document all tools write into. */
 export async function createOutput(): Promise<PDFDocument> {
   const doc = await PDFDocument.create({ updateMetadata: false });
-  doc.setProducer('pdf-tool');
-  doc.setCreator('pdf-tool');
+  doc.setProducer('PolyTool');
+  doc.setCreator('PolyTool');
   const now = new Date();
   doc.setCreationDate(now);
   doc.setModificationDate(now);

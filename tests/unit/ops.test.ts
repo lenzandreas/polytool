@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PDFDocument } from 'pdf-lib';
-import { addPageNumbers, buildPdf, mergePdfs, readMetadata, splitPdf, writeMetadata } from '../../src/lib/ops.ts';
+import { addPageNumbers, buildPdf, mergePdfs, readMetadata, splitPdf, writeMetadata } from '../../src/engines/pdf/ops.ts';
 import { SECRETS, makeSample } from '../fixtures/make.ts';
 import { containsSecret } from '../leak-scan.ts';
 

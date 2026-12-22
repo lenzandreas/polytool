@@ -1,4 +1,4 @@
-import { getLang } from '../i18n';
+import { makeT } from '../i18n/index.ts';
 
 const en = {
   edit: 'Edit',
@@ -266,7 +266,7 @@ const de: typeof en = {
   fadesPerPart: 'Blenden gelten für jeden Teil.',
   selection: 'Auswahl',
   total: 'Ergebnis',
-  needsProxy: 'Ihr Browser kann dieses Format nicht direkt abspielen. Mit der Medien-Engine lässt sich eine Vorschau erstellen (dauert einen Moment).',
+  needsProxy: 'Dein Browser kann dieses Format nicht direkt abspielen. Mit der Medien-Engine lässt sich eine Vorschau erstellen (dauert einen Moment).',
   makeProxy: 'Vorschau erstellen',
   proxyNote: 'Vorschaukopie',
   makingProxy: 'Vorschau wird erstellt… {p} %',
@@ -286,8 +286,4 @@ const de: typeof en = {
 };
 
 export type EKey = keyof typeof en;
-const dicts = { en, de };
-
-export function et(key: EKey, vars: Record<string, string | number> = {}): string {
-  return dicts[getLang()][key].replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
-}
+export const et = makeT<EKey>(en, de);

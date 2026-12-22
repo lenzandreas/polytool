@@ -1,4 +1,4 @@
-import type { EditRecipe } from './editor/recipe';
+import type { EditRecipe } from '../editor/recipe';
 
 export type Category = 'image' | 'document' | 'data' | 'video' | 'audio';
 

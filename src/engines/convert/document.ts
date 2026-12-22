@@ -2,10 +2,8 @@ import type { Converter, Options, OutFile, Progress } from '../types';
 import { ConvertError } from '../types';
 import { baseName } from '../formats';
 import { encodeCanvas } from './image';
+import { documentTargets } from './targets.ts';
 
-const TEXT_INPUTS = ['docx', 'html', 'md', 'txt'];
-const TEXT_OUTPUTS = ['pdf', 'docx', 'html', 'md', 'txt'];
-const PDF_OUTPUTS = ['png', 'jpg', 'webp', 'txt'];
 
 /* ------------------------------------------------------------ helpers */
 
@@ -402,7 +400,7 @@ async function htmlToDocx(body: string, title: string): Promise<Blob> {
   const children = blocks(doc.body);
   const document_ = new d.Document({
     title,
-    creator: 'PolyConvert',
+    creator: 'PolyTool',
     styles: { default: { document: { run: { font: 'Calibri', size: 22 } } } },
     numbering: {
       config: [
@@ -425,68 +423,54 @@ async function htmlToDocx(body: string, title: string): Promise<Blob> {
 
 /* ------------------------------------------------------------ PDF input */
 
-async function loadPdf(file: File) {
-  const pdfjs = await import('pdfjs-dist');
-  const workerUrl = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default;
-  pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
-  const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
-  const pdf = await task.promise;
-  return Object.assign(pdf, { close: () => task.destroy() });
+async function openPdf(file: File) {
+  const pdfjs = await import('../pdf/pdfjs.ts');
+  const pdf = await pdfjs.openAskingPassword(new Uint8Array(await file.arrayBuffer()), file.name);
+  return { pdf, pdfjs };
 }
 
 async function pdfToText(file: File, progress: Progress): Promise<string> {
-  const pdf = await loadPdf(file);
-  const pages: string[] = [];
-  for (let i = 1; i <= pdf.numPages; i++) {
-    const page = await pdf.getPage(i);
-    const tc = await page.getTextContent();
-    let s = '';
-    for (const item of tc.items) {
-      if ('str' in item) {
-        s += item.str;
-        if (item.hasEOL) s += '\n';
+  const { pdf } = await openPdf(file);
+  try {
+    const pages: string[] = [];
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const tc = await page.getTextContent();
+      let s = '';
+      for (const item of tc.items) {
+        if ('str' in item) {
+          s += item.str;
+          if (item.hasEOL) s += '\n';
+        }
       }
+      pages.push(s.trim());
+      progress(i / pdf.numPages);
     }
-    pages.push(s.trim());
-    progress(i / pdf.numPages);
+    return pages.join('\n\n\f\n\n') + '\n';
+  } finally {
+    await pdf.loadingTask.destroy();
   }
-  await pdf.close();
-  return pages.join('\n\n\f\n\n') + '\n';
 }
 
 async function pdfToImages(file: File, to: string, o: Options, progress: Progress): Promise<OutFile[]> {
-  const pdf = await loadPdf(file);
-  const out: OutFile[] = [];
-  const base = baseName(file.name);
-  const digits = String(pdf.numPages).length;
-  for (let i = 1; i <= pdf.numPages; i++) {
-    const page = await pdf.getPage(i);
-    const viewport = page.getViewport({ scale: o.pdfDpi / 72 });
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.ceil(viewport.width);
-    canvas.height = Math.ceil(viewport.height);
-    const ctx = canvas.getContext('2d')!;
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    await page.render({ canvas, canvasContext: ctx, viewport }).promise;
-    const blob = await encodeCanvas(canvas, to, o);
-    const suffix = pdf.numPages > 1 ? `-page${String(i).padStart(digits, '0')}` : '';
-    out.push({ name: `${base}${suffix}.${to}`, blob });
-    page.cleanup();
-    progress(i / pdf.numPages, `${i}/${pdf.numPages}`);
+  const { pdf, pdfjs } = await openPdf(file);
+  try {
+    return await pdfjs.pagesToImages(pdf, {
+      dpi: o.pdfDpi,
+      stem: baseName(file.name),
+      ext: to,
+      encode: (canvas) => encodeCanvas(canvas, to, o),
+      onPage: (done, total) => progress(done / total),
+    });
+  } finally {
+    await pdf.loadingTask.destroy();
   }
-  await pdf.close();
-  return out;
 }
 
 /* ------------------------------------------------------------ converter */
 
 export const documentConverter: Converter = {
-  targets(from) {
-    if (from === 'pdf') return PDF_OUTPUTS;
-    if (TEXT_INPUTS.includes(from)) return TEXT_OUTPUTS.filter((t) => t !== from);
-    return [];
-  },
+  targets: documentTargets,
   async convert(file, from, to, o, progress) {
     const base = baseName(file.name);
     if (from === 'pdf') {

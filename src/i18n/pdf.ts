@@ -1,48 +1,41 @@
+import { makeT } from './index.ts';
+
 const en = {
-  appName: 'PDF Tool',
-  tagline: 'Edit PDFs right in your browser. Your files never leave your device.',
-  privacyBadge: 'Processed locally, nothing is uploaded',
-  home: 'All tools',
-  language: 'Language',
-  footer: 'Open source (MIT). All processing happens in this browser tab; the server only delivers the app.',
-  sourceCode: 'Source code',
 
   // shared
+  dropAny: 'Drop files here or click to choose',
+  dropPdfOrImages: 'Drop PDFs or images here or click to choose',
+  chooseFile: 'File',
+  otherFile: 'Other file',
   dropPdf: 'Drop PDF files here or click to choose',
   dropOnePdf: 'Drop a PDF here or click to choose',
   dropImages: 'Drop images (JPG, PNG, WebP, …) here or click to choose',
-  addMore: 'Add files',
-  clear: 'Start over',
   pages: 'pages',
   page: 'Page',
   remove: 'Remove',
   moveUp: 'Move up',
   moveDown: 'Move down',
   working: 'Working…',
-  done: 'Done. Your download has started.',
-  downloadAgain: 'Download again',
   errorGeneric: 'Something went wrong: {msg}',
   errorInvalid: '“{name}” could not be read as a PDF.',
   errorEncrypted:
-    '“{name}” is password protected or encrypted. Tip: “Blacken” with “Flatten all pages” can make an unprotected copy.',
+    '“{name}” is password protected or encrypted. Tip: “Blacken PDF” with “Flatten all pages” can make an unprotected copy.',
   errorPages: 'Invalid page selection “{part}”. Use numbers and ranges such as 1-3, 5, 8-.',
   errorPagesEmpty: 'Please enter which pages you want.',
   fileReading: 'Reading {name}…',
   pageOf: 'Page {n} of {total}',
-  selectAll: 'Select all',
-  selectNone: 'Select none',
   outputName: 'File name',
 
   // merge
-  mergeTitle: 'Merge',
-  mergeDesc: 'Combine several PDFs into one, in the order you choose.',
-  mergeButton: 'Merge and download',
-  mergeNeedTwo: 'Add at least two PDF files.',
+  mergeTitle: 'Merge PDFs',
+  mergeDesc: 'Combine PDFs and images into one PDF, in the order you choose.',
+  mergeButton: 'Merge',
+  mergeNeedTwo: 'Add at least two files.',
   mergeHint: 'Optionally limit the pages of each file, e.g. “1-3, 7”. Leave empty for all pages.',
   mergePagesPlaceholder: 'all pages',
 
   // split
-  splitTitle: 'Split',
+  splitTitle: 'Split PDF',
   splitDesc: 'Cut a PDF into parts or pull out selected pages.',
   splitMode: 'How do you want to split?',
   splitEach: 'Every page as its own PDF',
@@ -51,14 +44,14 @@ const en = {
   splitExtract: 'Extract selected pages into one PDF',
   splitRangesPlaceholder: 'e.g. 1-3, 4-6, 7-',
   splitExtractPlaceholder: 'e.g. 1, 3, 5-7',
-  splitButton: 'Split and download',
-  splitResult: '{n} files created. They were downloaded as one ZIP archive.',
+  splitButton: 'Split',
   splitHint: 'Tip: click pages below to select them.',
 
   // redact
-  redactTitle: 'Blacken',
+  redactTitle: 'Blacken PDF',
   redactDesc: 'Black out text and images for good. Covered content is removed, not just hidden.',
-  redactHowTitle: 'How it works',
+  redactHowShort: 'Drag over whatever should disappear, or search for text to mark it. Click a box to remove it.',
+  redactHowTitle: 'How it works and why it is safe',
   redactHow:
     'Drag on a page to draw a box, black or white (choose the colour above the pages). Click a box to remove it. Every page with a box is turned into an image with the boxes burned in, so the covered text can never be selected, copied or recovered. Pages without boxes stay unchanged. The result is a brand-new file without the original metadata, bookmarks, attachments or edit history.',
   redactSearch: 'Find and mark text',
@@ -83,7 +76,7 @@ const en = {
   redactQualityMid: 'Balanced (200 dpi)',
   redactQualityHigh: 'High (300 dpi)',
   redactFormat: 'Lossless images (PNG, larger file)',
-  redactButton: 'Blacken and download',
+  redactButton: 'Blacken',
   redactNothing: 'Draw at least one box, or choose “Flatten all pages”.',
   redactEncrypted: 'This PDF is protected, so all pages will be flattened.',
   redactPassword: 'This PDF needs a password to open.',
@@ -94,7 +87,7 @@ const en = {
     'Check the result before you share it: open it, try to select or search the blackened text, and make sure nothing important is left visible.',
 
   // organize
-  organizeTitle: 'Organize pages',
+  organizeTitle: 'Organize PDF pages',
   organizeDesc: 'Reorder, rotate, delete or duplicate pages, also across several files.',
   organizeHint: 'Drag pages to reorder them. Use the buttons on each page to rotate, duplicate or delete it.',
   rotateLeft: 'Rotate left',
@@ -103,7 +96,7 @@ const en = {
   rotateAllLeft: 'Rotate all left',
   rotateAllRight: 'Rotate all right',
   reverse: 'Reverse order',
-  organizeButton: 'Save and download',
+  organizeButton: 'Create PDF',
   organizeEmpty: 'There are no pages left.',
 
   // images to pdf
@@ -118,14 +111,14 @@ const en = {
 
   // pdf to images
   exportTitle: 'PDF to images',
-  exportDesc: 'Save every page as a PNG or JPG picture.',
+  exportDesc: 'Save every page, or only some, as pictures.',
   exportFormat: 'Format',
   exportDpi: 'Resolution',
-  exportButton: 'Convert and download',
+  exportButton: 'Convert',
   exportPagesLabel: 'Pages (empty = all)',
 
   // numbers
-  numbersTitle: 'Page numbers',
+  numbersTitle: 'Add page numbers',
   numbersDesc: 'Stamp page numbers onto every page.',
   numbersPosition: 'Position',
   posBottomCenter: 'Bottom centre',
@@ -135,14 +128,13 @@ const en = {
   posTopRight: 'Top right',
   posTopLeft: 'Top left',
   numbersPattern: 'Format',
-  numbersPatternHint: '{n} is the page number, {total} the last number.',
   numbersStart: 'First number',
   numbersSize: 'Font size',
   numbersPages: 'Pages to number (empty = all)',
-  numbersButton: 'Add numbers and download',
+  numbersButton: 'Add page numbers',
 
   // metadata
-  metaTitle: 'Metadata',
+  metaTitle: 'PDF metadata',
   metaDesc: 'View, edit or remove hidden document information such as author and title.',
   metaFieldTitle: 'Title',
   metaFieldAuthor: 'Author',
@@ -152,12 +144,12 @@ const en = {
   metaFieldProducer: 'Produced by',
   metaFieldCreated: 'Created',
   metaFieldModified: 'Modified',
-  metaSave: 'Save changes and download',
-  metaStrip: 'Remove all metadata and download',
+  metaSave: 'Save changes',
+  metaStrip: 'Remove all metadata',
   metaHint: 'Saving always writes a fresh file: hidden XMP data, bookmarks, attachments and earlier revisions are dropped.',
 
   // compress
-  compressTitle: 'Compress',
+  compressTitle: 'Make PDF smaller',
   compressDesc: 'Make PDFs with scans or photos smaller by storing their images more compactly.',
   compressLevel: 'Compression',
   compressOption: 'Compress images',
@@ -168,11 +160,11 @@ const en = {
   compressMedium: 'Medium: 150 dpi, good for screen and printing',
   compressStrong: 'Strong: 100 dpi, smallest file',
   compressGray: 'Convert images to greyscale',
-  compressButton: 'Compress and download',
+  compressButton: 'Compress',
   compressProgress: 'Compressing image {n} of {total}…',
-  compressDone: 'Done: {before} → {after} ({percent} % smaller). {count} of {total} images were made smaller.',
+  compressDone: '{before} → {after} ({percent} % smaller). {count} of {total} images were made smaller.',
   compressNoGain:
-    'This file cannot be made noticeably smaller with these settings ({before}). Its images are probably already compressed, or it has few images. Nothing was downloaded.',
+    'This file cannot be made noticeably smaller with these settings ({before}). Its images are probably already compressed, or it has few images.',
   compressUnsupported:
     '{n} image(s) are stored in a form this tool cannot change (for example black-and-white fax or JBIG2 scans, or CMYK) and were kept as they are.',
   compressHint:
@@ -182,47 +174,38 @@ const en = {
 export type Key = keyof typeof en;
 
 const de: Record<Key, string> = {
-  appName: 'PDF-Tool',
-  tagline: 'PDFs direkt im Browser bearbeiten. Deine Dateien verlassen nie dein Gerät.',
-  privacyBadge: 'Lokale Verarbeitung, kein Upload',
-  home: 'Alle Werkzeuge',
-  language: 'Sprache',
-  footer: 'Open Source (MIT). Alles wird in diesem Browser-Tab verarbeitet; der Server liefert nur die App aus.',
-  sourceCode: 'Quellcode',
 
+  dropAny: 'Dateien hier ablegen oder klicken zum Auswählen',
+  dropPdfOrImages: 'PDFs oder Bilder hier ablegen oder klicken zum Auswählen',
+  chooseFile: 'Datei',
+  otherFile: 'Andere Datei',
   dropPdf: 'PDF-Dateien hier ablegen oder klicken zum Auswählen',
   dropOnePdf: 'PDF hier ablegen oder klicken zum Auswählen',
   dropImages: 'Bilder (JPG, PNG, WebP, …) hier ablegen oder klicken zum Auswählen',
-  addMore: 'Dateien hinzufügen',
-  clear: 'Neu beginnen',
   pages: 'Seiten',
   page: 'Seite',
   remove: 'Entfernen',
   moveUp: 'Nach oben',
   moveDown: 'Nach unten',
   working: 'Wird verarbeitet…',
-  done: 'Fertig. Der Download wurde gestartet.',
-  downloadAgain: 'Erneut herunterladen',
   errorGeneric: 'Etwas ist schiefgelaufen: {msg}',
   errorInvalid: '„{name}“ konnte nicht als PDF gelesen werden.',
   errorEncrypted:
-    '„{name}“ ist passwortgeschützt oder verschlüsselt. Tipp: „Schwärzen“ mit „Alle Seiten umwandeln“ erstellt eine ungeschützte Kopie.',
+    '„{name}“ ist passwortgeschützt oder verschlüsselt. Tipp: „PDF schwärzen“ mit „Alle Seiten umwandeln“ erstellt eine ungeschützte Kopie.',
   errorPages: 'Ungültige Seitenangabe „{part}“. Verwende Zahlen und Bereiche wie 1-3, 5, 8-.',
   errorPagesEmpty: 'Bitte gib an, welche Seiten du möchtest.',
   fileReading: '{name} wird gelesen…',
   pageOf: 'Seite {n} von {total}',
-  selectAll: 'Alle auswählen',
-  selectNone: 'Keine auswählen',
   outputName: 'Dateiname',
 
-  mergeTitle: 'Zusammenfügen',
-  mergeDesc: 'Mehrere PDFs in der gewünschten Reihenfolge zu einem verbinden.',
-  mergeButton: 'Zusammenfügen und herunterladen',
-  mergeNeedTwo: 'Füge mindestens zwei PDF-Dateien hinzu.',
+  mergeTitle: 'PDFs zusammenfügen',
+  mergeDesc: 'PDFs und Bilder in der gewünschten Reihenfolge zu einem PDF verbinden.',
+  mergeButton: 'Zusammenfügen',
+  mergeNeedTwo: 'Füge mindestens zwei Dateien hinzu.',
   mergeHint: 'Optional die Seiten je Datei einschränken, z. B. „1-3, 7“. Leer lassen für alle Seiten.',
   mergePagesPlaceholder: 'alle Seiten',
 
-  splitTitle: 'Aufteilen',
+  splitTitle: 'PDF aufteilen',
   splitDesc: 'Ein PDF in Teile zerlegen oder einzelne Seiten herausziehen.',
   splitMode: 'Wie möchtest du aufteilen?',
   splitEach: 'Jede Seite als eigenes PDF',
@@ -231,13 +214,13 @@ const de: Record<Key, string> = {
   splitExtract: 'Ausgewählte Seiten in ein PDF übernehmen',
   splitRangesPlaceholder: 'z. B. 1-3, 4-6, 7-',
   splitExtractPlaceholder: 'z. B. 1, 3, 5-7',
-  splitButton: 'Aufteilen und herunterladen',
-  splitResult: '{n} Dateien erstellt. Sie wurden als ZIP-Archiv heruntergeladen.',
+  splitButton: 'Aufteilen',
   splitHint: 'Tipp: Klicke unten auf Seiten, um sie auszuwählen.',
 
-  redactTitle: 'Schwärzen',
+  redactTitle: 'PDF schwärzen',
   redactDesc: 'Text und Bilder endgültig schwärzen. Abgedeckte Inhalte werden entfernt, nicht nur versteckt.',
-  redactHowTitle: 'So funktioniert es',
+  redactHowShort: 'Ziehe über alles, was verschwinden soll, oder suche nach Text, um ihn zu markieren. Klicke auf einen Balken, um ihn zu entfernen.',
+  redactHowTitle: 'So funktioniert es und darum ist es sicher',
   redactHow:
     'Ziehe auf einer Seite, um einen Balken zu zeichnen, schwarz oder weiß (Farbe über den Seiten wählen). Klicke auf einen Balken, um ihn zu entfernen. Jede Seite mit Balken wird in ein Bild umgewandelt, in das die Balken eingebrannt sind. Der abgedeckte Text lässt sich danach weder markieren noch kopieren oder wiederherstellen. Seiten ohne Balken bleiben unverändert. Das Ergebnis ist eine neue Datei ohne die ursprünglichen Metadaten, Lesezeichen, Anhänge oder Bearbeitungsstände.',
   redactSearch: 'Text suchen und markieren',
@@ -262,7 +245,7 @@ const de: Record<Key, string> = {
   redactQualityMid: 'Ausgewogen (200 dpi)',
   redactQualityHigh: 'Hoch (300 dpi)',
   redactFormat: 'Verlustfreie Bilder (PNG, größere Datei)',
-  redactButton: 'Schwärzen und herunterladen',
+  redactButton: 'Schwärzen',
   redactNothing: 'Zeichne mindestens einen Balken oder wähle „Alle Seiten umwandeln“.',
   redactEncrypted: 'Dieses PDF ist geschützt, daher werden alle Seiten umgewandelt.',
   redactPassword: 'Dieses PDF benötigt ein Passwort.',
@@ -272,7 +255,7 @@ const de: Record<Key, string> = {
   redactCheck:
     'Prüfe das Ergebnis, bevor du es weitergibst: Öffne es, versuche den geschwärzten Text zu markieren oder zu suchen, und stelle sicher, dass nichts Wichtiges sichtbar bleibt.',
 
-  organizeTitle: 'Seiten ordnen',
+  organizeTitle: 'PDF-Seiten ordnen',
   organizeDesc: 'Seiten sortieren, drehen, löschen oder verdoppeln, auch über mehrere Dateien.',
   organizeHint: 'Ziehe Seiten, um sie umzusortieren. Mit den Knöpfen auf jeder Seite drehst, verdoppelst oder löschst du sie.',
   rotateLeft: 'Nach links drehen',
@@ -281,7 +264,7 @@ const de: Record<Key, string> = {
   rotateAllLeft: 'Alle nach links drehen',
   rotateAllRight: 'Alle nach rechts drehen',
   reverse: 'Reihenfolge umkehren',
-  organizeButton: 'Speichern und herunterladen',
+  organizeButton: 'PDF erstellen',
   organizeEmpty: 'Es sind keine Seiten mehr übrig.',
 
   imagesTitle: 'Bilder zu PDF',
@@ -294,13 +277,13 @@ const de: Record<Key, string> = {
   imagesUnsupported: '„{name}“ ist kein Bild, das dieser Browser lesen kann.',
 
   exportTitle: 'PDF zu Bildern',
-  exportDesc: 'Jede Seite als PNG- oder JPG-Bild speichern.',
+  exportDesc: 'Alle oder einzelne Seiten als Bilder speichern.',
   exportFormat: 'Format',
   exportDpi: 'Auflösung',
-  exportButton: 'Umwandeln und herunterladen',
+  exportButton: 'Umwandeln',
   exportPagesLabel: 'Seiten (leer = alle)',
 
-  numbersTitle: 'Seitenzahlen',
+  numbersTitle: 'Seitenzahlen einfügen',
   numbersDesc: 'Seitenzahlen auf jede Seite drucken.',
   numbersPosition: 'Position',
   posBottomCenter: 'Unten mittig',
@@ -310,13 +293,12 @@ const de: Record<Key, string> = {
   posTopRight: 'Oben rechts',
   posTopLeft: 'Oben links',
   numbersPattern: 'Format',
-  numbersPatternHint: '{n} ist die Seitenzahl, {total} die letzte Zahl.',
   numbersStart: 'Erste Zahl',
   numbersSize: 'Schriftgröße',
   numbersPages: 'Zu nummerierende Seiten (leer = alle)',
-  numbersButton: 'Nummerieren und herunterladen',
+  numbersButton: 'Seitenzahlen einfügen',
 
-  metaTitle: 'Metadaten',
+  metaTitle: 'PDF-Metadaten',
   metaDesc: 'Versteckte Dokumentinformationen wie Autor und Titel ansehen, ändern oder entfernen.',
   metaFieldTitle: 'Titel',
   metaFieldAuthor: 'Autor',
@@ -326,11 +308,11 @@ const de: Record<Key, string> = {
   metaFieldProducer: 'Erzeugt von',
   metaFieldCreated: 'Erstellt am',
   metaFieldModified: 'Geändert am',
-  metaSave: 'Änderungen speichern und herunterladen',
-  metaStrip: 'Alle Metadaten entfernen und herunterladen',
+  metaSave: 'Änderungen übernehmen',
+  metaStrip: 'Alle Metadaten entfernen',
   metaHint: 'Beim Speichern entsteht immer eine neue Datei: versteckte XMP-Daten, Lesezeichen, Anhänge und frühere Bearbeitungsstände entfallen.',
 
-  compressTitle: 'Verkleinern',
+  compressTitle: 'PDF verkleinern',
   compressDesc: 'PDFs mit Scans oder Fotos verkleinern, indem die Bilder platzsparender gespeichert werden.',
   compressLevel: 'Stärke',
   compressOption: 'Bilder verkleinern',
@@ -341,49 +323,15 @@ const de: Record<Key, string> = {
   compressMedium: 'Mittel: 150 dpi, gut für Bildschirm und Druck',
   compressStrong: 'Stark: 100 dpi, kleinste Datei',
   compressGray: 'Bilder in Graustufen umwandeln',
-  compressButton: 'Verkleinern und herunterladen',
+  compressButton: 'Verkleinern',
   compressProgress: 'Bild {n} von {total} wird verkleinert…',
-  compressDone: 'Fertig: {before} → {after} ({percent} % kleiner). {count} von {total} Bildern wurden verkleinert.',
+  compressDone: '{before} → {after} ({percent} % kleiner). {count} von {total} Bildern wurden verkleinert.',
   compressNoGain:
-    'Diese Datei lässt sich mit diesen Einstellungen nicht spürbar verkleinern ({before}). Die Bilder sind vermutlich schon komprimiert, oder sie enthält kaum Bilder. Es wurde nichts heruntergeladen.',
+    'Diese Datei lässt sich mit diesen Einstellungen nicht spürbar verkleinern ({before}). Die Bilder sind vermutlich schon komprimiert, oder sie enthält kaum Bilder.',
   compressUnsupported:
     '{n} Bild(er) liegen in einer Form vor, die dieses Werkzeug nicht ändern kann (z. B. Schwarz-Weiß-Scans als Fax oder JBIG2, oder CMYK), und bleiben unverändert.',
   compressHint:
     'Es werden nur Bilder geändert, und nur wenn die neue Fassung kleiner ist. Text, eine erkannte Textebene (OCR), Links, Lesezeichen, Formularfelder und Metadaten bleiben erhalten. Bilder werden als JPEG gespeichert, was für Scans und Fotos gut passt.',
 };
 
-export type Lang = 'de' | 'en';
-const dictionaries: Record<Lang, Record<Key, string>> = { de, en };
-
-function initialLang(): Lang {
-  try {
-    const saved = localStorage.getItem('pdf-tool-lang');
-    if (saved === 'de' || saved === 'en') return saved;
-  } catch {
-    /* storage may be blocked */
-  }
-  return (navigator.language || 'en').toLowerCase().startsWith('de') ? 'de' : 'en';
-}
-
-let lang: Lang = initialLang();
-
-export function getLang(): Lang {
-  return lang;
-}
-
-export function setLang(next: Lang): void {
-  lang = next;
-  try {
-    localStorage.setItem('pdf-tool-lang', next);
-  } catch {
-    /* ignore */
-  }
-  document.documentElement.lang = next;
-}
-
-/** Translates a key and fills {placeholders}. */
-export function t(key: Key, vars: Record<string, string | number> = {}): string {
-  let s = dictionaries[lang][key];
-  for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
-  return s;
-}
+export const t = makeT<Key>(en, de);

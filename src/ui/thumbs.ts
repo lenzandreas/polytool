@@ -1,5 +1,5 @@
 import { h } from './dom.ts';
-import { renderThumbnail, type PDFDocumentProxy } from '../lib/pdfjs.ts';
+import { renderThumbnail, type PDFDocumentProxy } from '../engines/pdf/pdfjs.ts';
 
 let observer: IntersectionObserver | undefined;
 const pending = new WeakMap<Element, () => void>();

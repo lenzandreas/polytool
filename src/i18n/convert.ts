@@ -1,37 +1,22 @@
-export type Lang = 'en' | 'de';
+import { makeT } from './index.ts';
 
 const en = {
-  tagline: 'Convert and edit files right in your browser. Nothing is uploaded.',
-  dropTitle: 'Drop files here',
-  dropOr: 'or',
-  browse: 'choose files',
-  dropHint: 'Images, documents, spreadsheets, audio and video. As many as you like. Edit images, audio and video before converting.',
-  privacy: '100% local: your files never leave this device.',
-  files: 'Files',
   convertAllTo: 'Convert all to',
   choose: 'Choose…',
   convert: 'Convert',
   convertAll: 'Convert all',
+  apply: 'Apply',
+  continueWith: 'Continue with results',
   downloadAll: 'Save all (ZIP)',
   saveToFolder: 'Save all to folder…',
-  savedToFolder: 'Saved {n} files to “{dir}”.',
-  savedFiles: 'Saved {n} files.',
-  folderError: 'Could not save to the folder: {msg}',
-  clear: 'Clear list',
   remove: 'Remove',
   download: 'Save',
   retry: 'Retry',
   to: 'to',
-  unsupported: 'Unsupported format',
-  ready: 'Ready',
   queued: 'Queued',
   converting: 'Converting…',
   loadingEngine: 'Loading media engine…',
-  done: 'Done',
   failed: 'Failed',
-  files_n: '{n} files',
-  settings: 'Settings',
-  settingsHint: 'Applied to every conversion where relevant.',
   quality: 'Image quality',
   qualityHint: 'For JPG, WebP, AVIF and image-to-PDF.',
   resize: 'Resize',
@@ -51,7 +36,6 @@ const en = {
   trimEnd: 'End',
   trimHint: 'Seconds or mm:ss. Leave empty to keep the whole clip. Edited files use the trim from the editor.',
   pdfDpi: 'PDF → image resolution',
-  supported: 'Supported formats',
   cat_image: 'Images',
   cat_document: 'Documents',
   cat_data: 'Data & spreadsheets',
@@ -60,54 +44,30 @@ const en = {
   from: 'From',
   into: 'Into',
   engineNote: 'Audio and video use ffmpeg compiled to WebAssembly (~31 MB, downloaded once on first use). Large videos may take a while.',
-  theme: 'Toggle dark mode',
-  language: 'Language',
   smaller: '{p}% smaller',
   larger: '{p}% larger',
   outputs: '{n} files',
-  footer: 'PolyConvert runs entirely in your browser. No uploads, no tracking.',
-  howTitle: 'How it works',
-  how1: 'Add files by dropping them or choosing them.',
-  how2: 'Pick a target format. Optionally open the editor to crop, adjust, draw, trim, cut or split.',
-  how3: 'Convert, then save each file, everything as a ZIP, or straight into a folder.',
-  noTargets: 'No conversion available',
   sameFormatHint: '(re-encode)',
-  editHint: 'Tip: use “Edit” on an image, audio or video file to crop, adjust, draw, trim, cut or split it. Choose the same format to keep it.',
   noSettings: 'The selected conversions have no adjustable settings.',
 };
 
 const de: typeof en = {
-  tagline: 'Dateien direkt im Browser umwandeln und bearbeiten. Es wird nichts hochgeladen.',
-  dropTitle: 'Dateien hierher ziehen',
-  dropOr: 'oder',
-  browse: 'Dateien auswählen',
-  dropHint: 'Bilder, Dokumente, Tabellen, Audio und Video. So viele Sie möchten. Bilder, Audio und Video lassen sich vorher bearbeiten.',
-  privacy: '100 % lokal: Ihre Dateien verlassen dieses Gerät nie.',
-  files: 'Dateien',
   convertAllTo: 'Alle umwandeln in',
   choose: 'Auswählen…',
   convert: 'Umwandeln',
   convertAll: 'Alle umwandeln',
+  apply: 'Anwenden',
+  continueWith: 'Mit Ergebnissen weiterarbeiten',
   downloadAll: 'Alle speichern (ZIP)',
   saveToFolder: 'Alle in Ordner speichern…',
-  savedToFolder: '{n} Dateien in „{dir}“ gespeichert.',
-  savedFiles: '{n} Dateien gespeichert.',
-  folderError: 'Speichern im Ordner fehlgeschlagen: {msg}',
-  clear: 'Liste leeren',
   remove: 'Entfernen',
   download: 'Speichern',
   retry: 'Erneut versuchen',
   to: 'in',
-  unsupported: 'Format nicht unterstützt',
-  ready: 'Bereit',
   queued: 'In Warteschlange',
   converting: 'Wird umgewandelt…',
   loadingEngine: 'Medien-Engine wird geladen…',
-  done: 'Fertig',
   failed: 'Fehlgeschlagen',
-  files_n: '{n} Dateien',
-  settings: 'Einstellungen',
-  settingsHint: 'Gilt für alle Umwandlungen, wo sinnvoll.',
   quality: 'Bildqualität',
   qualityHint: 'Für JPG, WebP, AVIF und Bild-zu-PDF.',
   resize: 'Größe ändern',
@@ -127,7 +87,6 @@ const de: typeof en = {
   trimEnd: 'Ende',
   trimHint: 'Sekunden oder mm:ss. Leer lassen für den ganzen Clip. Bearbeitete Dateien nutzen den Schnitt aus dem Editor.',
   pdfDpi: 'Auflösung PDF → Bild',
-  supported: 'Unterstützte Formate',
   cat_image: 'Bilder',
   cat_document: 'Dokumente',
   cat_data: 'Daten & Tabellen',
@@ -136,34 +95,12 @@ const de: typeof en = {
   from: 'Von',
   into: 'Nach',
   engineNote: 'Audio und Video nutzen ffmpeg als WebAssembly (~31 MB, wird bei der ersten Nutzung einmalig geladen). Große Videos können etwas dauern.',
-  theme: 'Dunkelmodus umschalten',
-  language: 'Sprache',
   smaller: '{p} % kleiner',
   larger: '{p} % größer',
   outputs: '{n} Dateien',
-  footer: 'PolyConvert läuft vollständig in Ihrem Browser. Keine Uploads, kein Tracking.',
-  howTitle: 'So funktioniert es',
-  how1: 'Dateien hineinziehen oder auswählen.',
-  how2: 'Zielformat wählen. Optional im Editor zuschneiden, anpassen, zeichnen, kürzen, schneiden oder teilen.',
-  how3: 'Umwandeln und einzeln, als ZIP oder direkt in einen Ordner speichern.',
-  noTargets: 'Keine Umwandlung verfügbar',
   sameFormatHint: '(neu kodieren)',
-  editHint: 'Tipp: Mit „Bearbeiten“ lassen sich Bilder, Audio und Video zuschneiden, anpassen, bemalen, kürzen, schneiden oder teilen. Dasselbe Format wählen, um es beizubehalten.',
   noSettings: 'Für die gewählten Umwandlungen gibt es keine Einstellungen.',
 };
 
 export type Key = keyof typeof en;
-const dicts = { en, de };
-
-let lang: Lang = (localStorage.getItem('lang') as Lang) || (navigator.language.toLowerCase().startsWith('de') ? 'de' : 'en');
-
-export const getLang = () => lang;
-export function setLang(l: Lang) {
-  lang = l;
-  localStorage.setItem('lang', l);
-  document.documentElement.lang = l;
-}
-
-export function t(key: Key, vars: Record<string, string | number> = {}): string {
-  return dicts[lang][key].replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
-}
+export const t = makeT<Key>(en, de);

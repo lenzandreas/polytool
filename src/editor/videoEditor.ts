@@ -4,8 +4,8 @@ import { clone, colorIsNeutral, formatTime, isNoop, newVideoEdit } from './recip
 import { PRESETS, applyColor } from './color';
 import { canvas, cropCanvas, fitCanvas, orientedSize } from './imageOps';
 import { et, type EKey } from './strings';
-import { baseName } from '../formats';
-import { ffmpegTranscodeWithInfo } from '../converters/media';
+import { baseName } from '../engines/formats';
+import { ffmpegTranscodeWithInfo } from '../engines/convert/media';
 import {
   ASPECTS, CropBox, History, MediaGain, aspectValue, checkbox, chips, dbToGain, el, flipRectH, flipRectV, icon, iconButton,
   loadingView, openShell, parseClock, rotateRectCW, section, slider, tabs, textButton, type Aspect,

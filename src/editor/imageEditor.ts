@@ -3,7 +3,7 @@ import type { ImageEdit, Rect, Shape, ShapeType } from './recipe';
 import { clone, isNoop, newImageEdit } from './recipe';
 import { PRESETS, applyColor } from './color';
 import { applyPixelEffects, canvas, cropCanvas, drawShape, fitCanvas, normRect, orient, orientedSize, type Drawable } from './imageOps';
-import { decodeImage } from '../converters/image';
+import { decodeImage } from '../engines/convert/image';
 import { et, type EKey } from './strings';
 import {
   ASPECTS, CropBox, History, aspectValue, checkbox, chips, el, flipRectH, flipRectV, icon, iconButton, loadingView, openShell,

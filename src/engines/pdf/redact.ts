@@ -78,7 +78,7 @@ export async function redactPdf(bytes: Uint8Array, boxes: Map<number, Box[]>, op
     opts.onProgress?.(count, count);
     return await saveOutput(out);
   } finally {
-    await pdf.destroy();
+    await pdf.loadingTask.destroy();
   }
 }
 

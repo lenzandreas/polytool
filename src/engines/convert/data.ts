@@ -1,9 +1,8 @@
 import type { Converter, OutFile } from '../types';
 import { ConvertError } from '../types';
 import { baseName } from '../formats';
+import { dataTargets } from './targets.ts';
 
-const INPUTS = ['csv', 'tsv', 'xlsx', 'xls', 'ods', 'json', 'xml', 'yaml', 'toml'];
-const OUTPUTS = ['csv', 'tsv', 'xlsx', 'ods', 'json', 'xml', 'yaml', 'toml', 'html', 'md'];
 const TABULAR_IN = new Set(['csv', 'tsv', 'xlsx', 'xls', 'ods']);
 
 type Cell = string | number | boolean | null;
@@ -172,7 +171,7 @@ function mdTables(sheets: Sheet[]): string {
     .join('\n\n') + '\n';
 }
 
-async function workbook(sheets: Sheet[], bookType: 'xlsx' | 'ods' | 'csv') {
+async function workbook(sheets: Sheet[]) {
   const XLSX = await import('xlsx');
   const wb = XLSX.utils.book_new();
   const used = new Set<string>();
@@ -188,9 +187,7 @@ async function workbook(sheets: Sheet[], bookType: 'xlsx' | 'ods' | 'csv') {
 /* ------------------------------------------------------------ converter */
 
 export const dataConverter: Converter = {
-  targets(from) {
-    return INPUTS.includes(from) ? OUTPUTS.filter((t) => t !== from) : [];
-  },
+  targets: dataTargets,
   async convert(file, from, to, _o, progress) {
     const base = baseName(file.name);
     progress(0.2);
@@ -226,7 +223,7 @@ export const dataConverter: Converter = {
       case 'csv':
       case 'tsv': {
         const sheets = toSheets(parsed);
-        const { XLSX, wb } = await workbook(sheets, 'csv');
+        const { XLSX, wb } = await workbook(sheets);
         const sep = to === 'tsv' ? '\t' : ',';
         // One file per sheet; a BOM keeps Excel happy with UTF-8 umlauts.
         return wb.SheetNames.map((n) => ({
@@ -238,7 +235,7 @@ export const dataConverter: Converter = {
       }
       case 'xlsx':
       case 'ods': {
-        const { XLSX, wb } = await workbook(toSheets(parsed), to);
+        const { XLSX, wb } = await workbook(toSheets(parsed));
         const buf = XLSX.write(wb, { bookType: to, type: 'array', compression: true });
         const mime = to === 'xlsx' ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'application/vnd.oasis.opendocument.spreadsheet';
         return [{ name: `${base}.${to}`, blob: new Blob([buf], { type: mime }) }];

@@ -1,7 +1,7 @@
 import { h } from './dom.ts';
-import { t } from '../i18n.ts';
+import { t } from '../i18n/pdf.ts';
 import type { Status } from './widgets.ts';
-import { PRESETS, compressPdf, type PresetName } from '../lib/compress.ts';
+import { PRESETS, compressPdf, type PresetName } from '../engines/pdf/compress.ts';
 
 /**
  * "Compress images" checkbox with a level choice, for tools that save a

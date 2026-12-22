@@ -1,0 +1,11 @@
+{
+  "name": "PolyTool",
+  "short_name": "PolyTool",
+  "description": "Convert, edit and work with files right in the browser. Nothing is uploaded.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#5b5bf0",
+  "icons": [{ "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

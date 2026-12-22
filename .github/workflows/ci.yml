@@ -1,4 +1,4 @@
-name: CI
+name: Test and deploy
 
 on:
   push:
@@ -9,8 +9,12 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build-and-test:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,16 +24,35 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - name: Install Chromium and pdftotext for the browser tests
+      - name: Install Chromium and the PDF tools for the browser tests
         run: |
           npx playwright install --with-deps chromium
           sudo apt-get install -y poppler-utils
       - run: npm run test:e2e
-      # The ready-to-upload website. Download it from the run's summary page
-      # and copy its contents to your web space.
+      # The ready-to-upload website for your own web space (e.g. netcup).
+      # Download it from the run's summary page.
       - uses: actions/upload-artifact@v4
         with:
-          name: pdf-tool-website
+          name: polytool-website
           path: dist/
           include-hidden-files: true
           retention-days: 30
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  # Only a version that passed all tests goes online.
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

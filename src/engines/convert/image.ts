@@ -1,10 +1,9 @@
 import type { Converter, Options, OutFile } from '../types';
 import { ConvertError } from '../types';
 import { baseName } from '../formats';
-import { renderImageEdit } from '../editor/imageOps';
+import { imageTargets } from './targets.ts';
+import { renderImageEdit } from '../../editor/imageOps';
 
-const INPUTS = ['png', 'jpg', 'webp', 'avif', 'gif', 'bmp', 'ico', 'tiff', 'svg', 'heic'];
-const OUTPUTS = ['png', 'jpg', 'webp', 'avif', 'gif', 'bmp', 'ico', 'tiff', 'pdf'];
 
 type Drawable = CanvasImageSource & { width: number; height: number };
 
@@ -67,10 +66,9 @@ async function tiffSource(file: File): Promise<Drawable> {
 }
 
 async function heicSource(file: File): Promise<Drawable> {
-  const heic2any = (await import('heic2any')).default;
-  const out = await heic2any({ blob: file, toType: 'image/png' });
-  const blob = Array.isArray(out) ? out[0] : out;
-  return createImageBitmap(blob);
+  // The "csp" build works without eval, which the Content Security Policy forbids.
+  const { heicTo } = await import('heic-to/csp');
+  return heicTo({ blob: file, type: 'bitmap' });
 }
 
 export async function decodeImage(file: File, from: string): Promise<Drawable> {
@@ -236,58 +234,6 @@ async function encodeAvif(c: HTMLCanvasElement, quality: number): Promise<Blob> 
   }
 }
 
-/** Minimal single-page PDF that embeds a JPEG at its pixel size (72 dpi → 1px = 0.75pt at 96 dpi). */
-export function jpegsToPdf(pages: { jpeg: Uint8Array; width: number; height: number }[]): Blob {
-  const enc = new TextEncoder();
-  const chunks: Uint8Array[] = [];
-  const offsets: number[] = [];
-  let pos = 0;
-  const push = (d: Uint8Array | string) => {
-    const u = typeof d === 'string' ? enc.encode(d) : d;
-    chunks.push(u);
-    pos += u.length;
-  };
-  const obj = (n: number, body: () => void) => {
-    offsets[n] = pos;
-    push(`${n} 0 obj\n`);
-    body();
-    push('\nendobj\n');
-  };
-  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
-  const n = pages.length;
-  const kids = pages.map((_, i) => `${3 + i * 3} 0 R`).join(' ');
-  obj(1, () => push('<< /Type /Catalog /Pages 2 0 R >>'));
-  obj(2, () => push(`<< /Type /Pages /Kids [${kids}] /Count ${n} >>`));
-  pages.forEach((p, i) => {
-    const pageId = 3 + i * 3;
-    const imgId = pageId + 1;
-    const contentId = pageId + 2;
-    const pw = +(p.width * 0.75).toFixed(2);
-    const ph = +(p.height * 0.75).toFixed(2);
-    obj(pageId, () =>
-      push(
-        `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 ${imgId} 0 R >> >> /Contents ${contentId} 0 R >>`,
-      ),
-    );
-    obj(imgId, () => {
-      push(
-        `<< /Type /XObject /Subtype /Image /Width ${p.width} /Height ${p.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpeg.length} >>\nstream\n`,
-      );
-      push(p.jpeg);
-      push('\nendstream');
-    });
-    const content = `q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
-    obj(contentId, () => push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`));
-  });
-  const xref = pos;
-  const count = 3 + n * 3;
-  let table = `xref\n0 ${count}\n0000000000 65535 f \n`;
-  for (let i = 1; i < count; i++) table += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
-  push(table);
-  push(`trailer\n<< /Size ${count} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
-  return new Blob(chunks as BlobPart[], { type: 'application/pdf' });
-}
-
 export async function encodeCanvas(c: HTMLCanvasElement, to: string, o: Options, src?: Drawable): Promise<Blob> {
   const q = o.quality / 100;
   switch (to) {
@@ -309,7 +255,8 @@ export async function encodeCanvas(c: HTMLCanvasElement, to: string, o: Options,
       return encodeIco(src ?? c, c.width, c.height);
     case 'pdf': {
       const jpeg = new Uint8Array(await (await canvasBlob(flatten(c), 'image/jpeg', q)).arrayBuffer());
-      return jpegsToPdf([{ jpeg, width: c.width, height: c.height }]);
+      const { imagesToPdf } = await import('../pdf/ops.ts');
+      return new Blob([(await imagesToPdf([{ bytes: jpeg, kind: 'jpg' }], 'fit')) as BlobPart], { type: 'application/pdf' });
     }
   }
   throw new ConvertError(`Unsupported target ${to}`);
@@ -321,9 +268,7 @@ function flatten(c: HTMLCanvasElement): HTMLCanvasElement {
 }
 
 export const imageConverter: Converter = {
-  targets(from) {
-    return INPUTS.includes(from) ? OUTPUTS : [];
-  },
+  targets: imageTargets,
   async convert(file, from, to, o, progress, edit) {
     if (edit && edit.kind !== 'image') throw new ConvertError('These edits do not apply to images.');
     progress(0.1);
