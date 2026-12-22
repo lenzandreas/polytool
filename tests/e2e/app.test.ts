@@ -50,6 +50,7 @@ test('the start page suggests tools, and the file is already there in the tool',
   await page.getByText('4 pages').waitFor();
   // Going back keeps the file.
   await page.getByRole('link', { name: 'Your files' }).click();
+  await page.locator('.work-files').waitFor(); // the page switches a moment after the click
   assert.equal(await page.locator('.work-files li').count(), 1);
   await page.close();
 });
@@ -82,6 +83,7 @@ test('blackening and then continuing leaves nothing of the original behind', asy
   await page.getByText('1 areas marked').waitFor();
   await page.getByRole('button', { name: 'Blacken', exact: true }).click();
   await page.getByRole('button', { name: 'Continue with this result' }).click();
+  await page.locator('.work-files').waitFor();
   assert.deepEqual(await page.locator('.work-files .name').allTextContents(), ['a-redacted.pdf']);
   await page.locator('[data-tool=organize]').click();
   await page.locator('.organize .thumb').nth(3).waitFor();
