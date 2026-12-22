@@ -1,0 +1,38 @@
+{
+  "name": "polyconvert",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@types/turndown": "^5.0.6",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.2"
+  },
+  "dependencies": {
+    "@ffmpeg/core": "^0.12.10",
+    "@ffmpeg/ffmpeg": "^0.12.15",
+    "@ffmpeg/util": "^0.12.2",
+    "@jsquash/avif": "^2.1.1",
+    "docx": "^9.16.2",
+    "fast-xml-parser": "^5.12.1",
+    "fflate": "^0.8.4",
+    "gifenc": "^1.0.3",
+    "heic2any": "^0.0.4",
+    "html-to-pdfmake": "^3.0.0",
+    "mammoth": "^1.13.1",
+    "marked": "^18.4.1",
+    "pdfjs-dist": "^6.5.438",
+    "pdfmake": "^0.3.16",
+    "smol-toml": "^1.9.1",
+    "turndown": "^7.2.5",
+    "turndown-plugin-gfm": "^1.0.2",
+    "utif": "^3.1.0",
+    "xlsx": "^0.18.5",
+    "yaml": "^2.9.1"
+  }
+}
