@@ -1,14 +1,14 @@
 import { h } from '../../ui/dom.ts';
-import { getLang } from '../../i18n/index.ts';
 import { t } from '../../i18n/pdf.ts';
 import { Status, busy, dropzone, field, iconButton } from '../../ui/widgets.ts';
 import { pdfFile, readBytes, stem } from '../../ui/files.ts';
+import { ocrLanguage } from '../../ui/ocr-language.ts';
 import { imagesToPdf, type ImageInput } from '../../engines/pdf/ops.ts';
 import { prepareImage } from '../../engines/pdf/images.ts';
 import { parsePdf } from '../../engines/pdf/pdfdoc.ts';
 import { openAskingPassword } from '../../engines/pdf/pdfjs.ts';
 import { addTextLayer } from '../../engines/pdf/textlayer.ts';
-import { CancelledError, recognizePdf, type OcrLang, type OcrPage } from '../../engines/ocr/recognize.ts';
+import { CancelledError, recognizePdf, type OcrPage } from '../../engines/ocr/recognize.ts';
 import type { OutFile } from '../../engines/types';
 import type { Mount } from '../types';
 import type { WorkFile } from '../../shell/store';
@@ -18,14 +18,7 @@ export const mountOcr: Mount = (root, ctx) => {
   const status = new Status();
   let running: AbortController | undefined;
   const list = h('ol', { class: 'file-list' });
-  const lang = h(
-    'select',
-    {},
-    h('option', { value: 'deu+eng' }, t('ocrBoth')),
-    h('option', { value: 'deu' }, t('ocrGerman')),
-    h('option', { value: 'eng' }, t('ocrEnglish')),
-  );
-  if (getLang() === 'en') lang.append(lang.options[1]);
+  const language = ocrLanguage();
   const output = h('select', {}, h('option', { value: 'pdf' }, t('ocrAsPdf')), h('option', { value: 'txt' }, t('ocrAsText')));
   const button = h('button', { type: 'button', class: 'btn primary' }, t('ocrButton'));
   const cancel = h('button', { type: 'button', class: 'btn', hidden: true, onclick: () => running?.abort() }, t('cancel'));
@@ -92,7 +85,7 @@ export const mountOcr: Mount = (root, ctx) => {
             if (!asText) await parsePdf(bytes);
             status.info(prefix + t('ocrLoading'));
             pages = await recognizePdf(pdf, {
-              langs: lang.value.split('+') as OcrLang[],
+              langs: language.langs(),
               signal,
               onPage: (done, total) => status.info(prefix + (done ? t('ocrProgress', { n: done, total }) : t('ocrLoading'))),
             });
@@ -129,7 +122,7 @@ export const mountOcr: Mount = (root, ctx) => {
   root.append(
     dropzone({ label: 'dropPdfOrImages', accept: 'application/pdf,.pdf,image/*,.heic,.heif', multiple: true, onFiles: (f) => void ctx.receive(f) }),
     list,
-    h('div', { class: 'form-grid' }, field(t('ocrLang'), lang), field(t('ocrOutput'), output)),
+    h('div', { class: 'form-grid' }, field(t('ocrLang'), language.el), field(t('ocrOutput'), output)),
     h('div', { class: 'actions' }, button, cancel),
     status.el,
   );

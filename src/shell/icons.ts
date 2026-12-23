@@ -10,6 +10,8 @@ const PATHS = {
   toImages: 'M7 3h13v13H7zM7 13l4-4 4 4 2-2 3 3M4 8v13h13',
   numbers: 'M5 3h14v18H5zM10 17l2-1v4M9 7h6M9 11h6',
   ocr: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9h8M12 9v7',
+  scan: 'M7 4h10v16H7zM10 8h4M10 11h4M2 14.5h20',
+  camera: 'M3 7h4l2-3h6l2 3h4v13H3zM12 9.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7',
   lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2',
   sign: 'M3 17c3 0 4-11 7-11 2.5 0-2 11 1 11 2 0 2-5 4-5s0 4 2 4 2-1 4-1M3 21h18',
   text: 'M5 6V4h14v2M12 4v16M9 20h6',

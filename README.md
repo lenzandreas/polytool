@@ -35,6 +35,7 @@ own address, e.g. `#redact` or `#convert`, that can be bookmarked.
 | Fill in & sign PDF | Type into form fields, place text, ticks and dates anywhere, and add a drawn or photographed signature. |
 | Split PDF | Every page, every *n* pages, custom parts, or selected pages. |
 | Organize PDF pages | Reorder, rotate, duplicate and delete, also across files. |
+| Scan documents | Turn phone photos of paper into straight, white pages without shadows, as PDF, JPG or PNG, optionally searchable, see [docs/pdf.md](docs/pdf.md). |
 | Images to PDF, PDF to images | Including HEIC and TIFF; PNG, JPG or WebP output. |
 | Recognise text (OCR) | Make scans and photos searchable, or save their text. German and English, also for pages scanned sideways or upside down. |
 | PDF password | Encrypt with AES-256, change or remove the password, lift printing and copying restrictions. |

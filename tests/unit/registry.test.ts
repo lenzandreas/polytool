@@ -15,6 +15,11 @@ test('suggestions fit the files', () => {
   assert.equal(top('jpg')[0], 'edit-image');
   assert.ok(top('jpg', 'heic').includes('images'));
   assert.ok(top('jpg', 'heic').includes('photo-data'));
+  assert.ok(top('jpg').includes('scan'));
+  assert.ok(top('jpg').includes('photo-data'));
+  assert.ok(top('jpg', 'heic').includes('scan'));
+  assert.ok(!top('png').includes('scan'));
+  assert.ok(top('png').includes('images'));
   assert.ok(top('png').includes('ocr'));
   assert.ok(more('jpg').includes('ocr'));
   assert.equal(top('docx')[0], 'to-pdf');
@@ -48,6 +53,7 @@ test('search finds tools in both languages', () => {
   assert.ok(searchTools('passwort').some((x) => x.id === 'password'));
   assert.ok(searchTools('standort').some((x) => x.id === 'photo-data'));
   assert.ok(searchTools('durchsuchbar').some((x) => x.id === 'ocr'));
+  assert.ok(searchTools('einscannen').some((x) => x.id === 'scan'));
   assert.ok(searchTools('mp3').some((x) => x.id === 'to-mp3'));
   assert.deepEqual(searchTools('qqqq'), []);
 });

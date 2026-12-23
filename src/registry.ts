@@ -47,6 +47,8 @@ const cat = (c: string) => (id: string) => byId.get(id)?.category === c;
 const isPdf = is('pdf');
 const isImage = cat('image');
 const only = (n: number, s: Selection) => n > 0 && n === s.total;
+/** Files as cameras and phones make them. */
+const isPhotos = (s: Selection) => s.formats.every(is('jpg', 'heic'));
 /** Score that applies only if all files are PDFs. */
 const forPdfs = (score: number) => (s: Selection) => (only(s.pdf, s) ? score : 0);
 
@@ -107,9 +109,17 @@ export const TOOLS: ToolDef[] = [
     load: async () => (await import('./tools/pdf/organize.ts')).mountOrganize,
   },
   {
+    id: 'scan', group: 'pdf', icon: 'scan', title: () => pt('scanTitle'), desc: () => pt('scanDesc'),
+    words: 'scan scanner paper document letter receipt whiteboard photo camera straighten crop perspective shadow einscannen papier dokument brief beleg quittung kassenbon foto kamera abfotografieren begradigen entzerren schatten',
+    accepts: isImage,
+    // Paper is photographed with a camera; screenshots and drawings are PNG and the like.
+    score: (s) => (only(s.image, s) && isPhotos(s) ? 72 : 0),
+    load: async () => (await import('./tools/pdf/scan.ts')).mountScan,
+  },
+  {
     id: 'images', group: 'pdf', icon: 'toPdf', title: () => pt('imagesTitle'), desc: () => pt('imagesDesc'),
     words: 'images photos scans jpg png heic to pdf bilder fotos scans zu pdf',
-    accepts: isImage, score: (s) => (only(s.image, s) ? (s.total > 1 ? 85 : 75) : 0),
+    accepts: isImage, score: (s) => (only(s.image, s) ? (s.total > 1 ? 85 : isPhotos(s) ? 62 : 75) : 0),
     load: async () => (await import('./tools/pdf/images.ts')).mountImages,
   },
   {
@@ -195,7 +205,7 @@ export const TOOLS: ToolDef[] = [
   {
     id: 'edit-image', group: 'edit', icon: 'edit', title: () => st('editImageTitle'), desc: () => st('editImageDesc'),
     words: 'crop rotate resize draw text annotate pixelate blur filter photo zuschneiden drehen zeichnen verpixeln foto',
-    accepts: convertible, starts: isImage, score: (s) => (only(s.image, s) ? (s.total === 1 ? 95 : 70) : 0),
+    accepts: convertible, starts: isImage, score: (s) => (only(s.image, s) ? (s.total === 1 ? 95 : 62) : 0),
     load: converter({ to: (from) => from, edit: true }),
   },
   {
@@ -203,7 +213,7 @@ export const TOOLS: ToolDef[] = [
     words: 'photo location gps exif metadata remove hidden privacy date camera foto aufnahmeort standort metadaten entfernen versteckt datenschutz',
     accepts: is('jpg', 'png', 'webp', 'heic', 'avif'),
     // Photos from cameras and phones are the ones that carry a location.
-    score: (s) => (only(s.image, s) ? (s.formats.every(is('jpg', 'heic')) ? 65 : 50) : 0),
+    score: (s) => (only(s.image, s) ? (isPhotos(s) ? 65 : 50) : 0),
     load: async () => (await import('./tools/photo-data.ts')).mountPhotoData,
   },
   {

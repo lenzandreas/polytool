@@ -53,6 +53,33 @@ any change to a signed PDF.
 **Compress images** checkbox under *More options* (Light, Medium or
 Strong). Phone photos in *Images to PDF* in particular often shrink a lot.
 
+## How scanning works
+
+**Scan documents** turns photos of paper into pages. On phones and tablets, **Take a
+photo** opens the camera app; the website itself has no access to the camera. For every photo the tool
+
+1. looks for the four edges of the page,
+2. straightens it, working out the real proportions from the perspective (pages
+   that are close to A4 become exactly A4), at up to 300 dpi, and
+3. makes the paper white, which also removes shadows, and faint writing darker.
+
+If no clear page is found, the whole picture is used and the page is marked. Click a
+page to move its corners, or to give it another look than the rest:
+
+| Look | |
+| --- | --- |
+| White paper, in colour | Stamps, signatures and logos keep their colour. Very pale areas, such as lightly tinted table rows, can turn white. |
+| White paper, greyscale | The same without colour. |
+| Black and white | One bit per pixel, by far the smallest file. Not for pictures. |
+| As photographed | Only cut out and straightened. Best for pictures and glossy pages. |
+
+Good to know:
+
+- Paper that lies on a surface of a different colour is found best.
+- Curved pages, for example of a thick book, are not flattened.
+- The scan holds none of the photo's hidden data, such as the place it was taken.
+- **Make text searchable** does the same as the text recognition below.
+
 ## How text recognition works
 
 **Recognise text (OCR)** runs [Tesseract](https://github.com/tesseract-ocr/tesseract)
