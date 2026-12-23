@@ -1,4 +1,5 @@
-import { PDFDocument, StandardFonts, degrees, rgb, type PDFDict } from 'pdf-lib';
+import { PDFDocument, StandardFonts, concatTransformationMatrix, degrees, drawObject, popGraphicsState, pushGraphicsState, rgb, type PDFDict, type PDFPage } from 'pdf-lib';
+import type { BitPage } from '../scan/bits';
 import { assemble, createOutput, loadPdf, saveOutput, type PageRef } from './pdfdoc.ts';
 
 /** Merges whole documents (or selected pages of them) in order. */
@@ -35,41 +36,76 @@ export async function getPageCount(bytes: Uint8Array): Promise<number> {
 
 // ---------------------------------------------------------------- images
 
-export type PageSize = 'fit' | 'a4' | 'letter';
+export type PageSize = 'fit' | 'trim' | 'a4' | 'letter';
 
-export interface ImageInput {
-  bytes: Uint8Array;
-  kind: 'png' | 'jpg';
-}
+export type ImageInput = { bytes: Uint8Array; kind: 'png' | 'jpg' } | (BitPage & { kind: 'bits' });
 
-const SIZES: Record<Exclude<PageSize, 'fit'>, [number, number]> = {
+const SIZES: Record<'a4' | 'letter', [number, number]> = {
   a4: [595.28, 841.89],
   letter: [612, 792],
 };
 
 /**
  * Puts each image on its own page. With 'fit' the page has the image's
- * size (at 96 dpi); otherwise the image is scaled into the page with a
+ * size (at 96 dpi), with 'trim' it has the image's shape and is as large as
+ * an A4 page allows; otherwise the image is scaled into the page with a
  * margin, and the page turns landscape for wide images.
  */
 export async function imagesToPdf(images: ImageInput[], size: PageSize, marginPt = 28): Promise<Uint8Array> {
   const out = await createOutput();
   for (const img of images) {
-    const embedded = img.kind === 'png' ? await out.embedPng(img.bytes) : await out.embedJpg(img.bytes);
-    const w = (embedded.width * 72) / 96;
-    const h = (embedded.height * 72) / 96;
+    const { width, height, draw } = await embed(out, img);
+    const w = (width * 72) / 96;
+    const h = (height * 72) / 96;
     if (size === 'fit') {
-      out.addPage([w, h]).drawImage(embedded, { x: 0, y: 0, width: w, height: h });
+      draw(out.addPage([w, h]), 0, 0, w, h);
       continue;
     }
-    let [pw, ph] = SIZES[size];
+    let [pw, ph] = SIZES[size === 'trim' ? 'a4' : size];
     if (w > h) [pw, ph] = [ph, pw];
+    if (size === 'trim') {
+      const scale = Math.min(pw / w, ph / h);
+      draw(out.addPage([w * scale, h * scale]), 0, 0, w * scale, h * scale);
+      continue;
+    }
     const scale = Math.min((pw - 2 * marginPt) / w, (ph - 2 * marginPt) / h, 1e9);
     const dw = w * scale;
     const dh = h * scale;
-    out.addPage([pw, ph]).drawImage(embedded, { x: (pw - dw) / 2, y: (ph - dh) / 2, width: dw, height: dh });
+    draw(out.addPage([pw, ph]), (pw - dw) / 2, (ph - dh) / 2, dw, dh);
   }
   return saveOutput(out);
+}
+
+interface Embedded {
+  width: number;
+  height: number;
+  draw: (page: PDFPage, x: number, y: number, width: number, height: number) => void;
+}
+
+async function embed(doc: PDFDocument, img: ImageInput): Promise<Embedded> {
+  if (img.kind !== 'bits') {
+    const image = img.kind === 'png' ? await doc.embedPng(img.bytes) : await doc.embedJpg(img.bytes);
+    return { width: image.width, height: image.height, draw: (page, x, y, width, height) => page.drawImage(image, { x, y, width, height }) };
+  }
+  // pdf-lib would store every pixel as three bytes.
+  const ref = doc.context.register(
+    doc.context.stream(img.bits, {
+      Type: 'XObject',
+      Subtype: 'Image',
+      Width: img.width,
+      Height: img.height,
+      ColorSpace: 'DeviceGray',
+      BitsPerComponent: 1,
+      Filter: 'FlateDecode',
+      DecodeParms: { Predictor: 15, Colors: 1, Columns: img.width, BitsPerComponent: 1 },
+    }),
+  );
+  return {
+    width: img.width,
+    height: img.height,
+    draw: (page, x, y, width, height) =>
+      page.pushOperators(pushGraphicsState(), concatTransformationMatrix(width, 0, 0, height, x, y), drawObject(page.node.newXObject('Image', ref)), popGraphicsState()),
+  };
 }
 
 // ---------------------------------------------------------- page numbers

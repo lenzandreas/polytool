@@ -128,6 +128,16 @@
   .file-chip select { flex: 1 1 200px; max-width: 420px; font-weight: 600; }
   .form-grid { margin-top: 1rem; }
 
+  /* scan */
+  .scan-camera { width: 100%; margin-top: 0.6rem; min-height: 48px; }
+  .scan-grid { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  .scan-grid .thumb-frame { height: 210px; padding: 0; border: 0; border-radius: 6px; background: var(--bg); cursor: pointer; }
+  .scan-grid .thumb-frame canvas { max-width: 100%; max-height: 210px; box-shadow: 0 0 0 1px var(--border); }
+  .scan-none { font-size: 0.78rem; color: var(--danger); }
+  .scan-ocr { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; min-height: 2.4rem; margin: 0.75rem 0; }
+  .scan-ocr .field { flex-direction: row; align-items: center; gap: 0.6rem; }
+  .scan-ocr [hidden], .form-grid > [hidden] { display: none; }
+
   /* password */
   .pw-form { margin-top: 1rem; }
   .pw-form .form-grid { max-width: 620px; }
@@ -188,3 +198,24 @@
 .sign-preview canvas { display: block; max-width: 100%; max-height: 190px; margin: 0 auto; padding: 12px; background: #fff; border-radius: 10px; }
 .sign-strength { display: flex; align-items: center; gap: 12px; }
 .sign-strength input { flex: 1; }
+
+.edges-dialog { width: min(900px, calc(100vw - 16px)); padding: 16px; }
+.edges-stage { display: grid; place-items: center; margin-top: 10px; padding: 18px; background: #1d1f29; border-radius: 10px; }
+.edges-photo { position: relative; }
+.edges-photo > canvas:first-child { display: block; max-width: 100%; max-height: calc(100dvh - 330px); }
+.edges-photo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.edges-photo path { fill: rgb(10 12 20 / 55%); fill-rule: evenodd; }
+.edges-photo polygon { fill: none; stroke: var(--accent); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.edges-corner { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; }
+.edges-corner::before { content: ''; position: absolute; inset: 11px; border: 3px solid var(--accent); border-radius: 50%; background: rgb(255 255 255 / 45%); }
+.edges-corner:focus-visible::before { outline: 3px solid #fff; outline-offset: 1px; }
+.edges-lens { position: absolute; top: 6px; left: 6px; width: 132px; height: 132px; border: 2px solid #fff; border-radius: 50%; box-shadow: var(--shadow); pointer-events: none; }
+.edges-lens.right { left: auto; right: 6px; }
+.edges-lens[hidden] { display: none; }
+.edges-buttons, .edges-look { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+@media (max-width: 640px) {
+  .edges-stage { padding: 14px; }
+  .edges-photo > canvas:first-child { max-height: calc(100dvh - 380px); }
+  .edges-look { width: 100%; }
+  .edges-look select { flex: 1; }
+}

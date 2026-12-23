@@ -1,5 +1,3 @@
-import type { ImageInput } from './ops.ts';
-
 /** Reads the EXIF orientation of a JPEG (1 = upright), or 1 if absent. */
 export function jpegOrientation(bytes: Uint8Array): number {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -34,7 +32,7 @@ export function jpegOrientation(bytes: Uint8Array): number {
  * (no quality loss); other formats, and photos that are only rotated via
  * EXIF, are redrawn by the browser first.
  */
-export async function prepareImage(file: File, format?: string): Promise<ImageInput> {
+export async function prepareImage(file: File, format?: string): Promise<{ bytes: Uint8Array; kind: 'png' | 'jpg' }> {
   // HEIC, TIFF and SVG need their own decoders.
   if (format === 'heic' || format === 'tiff' || format === 'svg') {
     const { decodeImage } = await import('../convert/image.ts');
